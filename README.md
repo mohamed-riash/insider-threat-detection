@@ -212,7 +212,7 @@ insider-threat-detection/
 ### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
+git clone <https://github.com/mohamed-riash/insider-threat-detection.git>
 cd insider-threat-detection
 ```
 
