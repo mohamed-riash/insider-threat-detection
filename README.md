@@ -1,0 +1,316 @@
+<div align="center">
+
+# 🛡️ Insider Threat Detection & Behavioral Analysis System
+
+**A Behavioral Data Mining system for discovering unusual user activity, identifying behavioral patterns, and supporting evidence-based security investigation.**
+
+![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)
+![Pandas](https://img.shields.io/badge/Data-Pandas%20%7C%20NumPy-150458)
+![Scikit-learn](https://img.shields.io/badge/ML-Scikit--learn-F7931E?logo=scikitlearn&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B?logo=streamlit&logoColor=white)
+![Status](https://img.shields.io/badge/Status-In%20Development-orange)
+
+</div>
+
+---
+
+## 📌 Overview
+
+The **Insider Threat Detection & Behavioral Analysis System** is a data-mining project that analyzes user activity logs to identify unusual behavioral patterns and present analytical findings through an interactive dashboard.
+
+Rather than labeling a person as malicious based on a single event, the system examines behavioral evidence, such as activity outside normal hours, unusual file activity, removable-device usage, and external communication—where the selected dataset provides the required information.
+
+The project is intended to support investigation and analysis. A high behavioral-risk score is an indicator for review, **not proof of malicious intent or a probability that a person committed wrongdoing**.
+
+## 🎯 Project Objectives
+
+- Understand and preprocess the selected CERT Insider Threat Dataset release.
+- Explore user activity through statistical analysis and visualizations.
+- Transform raw event logs into daily user behavioral profiles.
+- Group similar behavioral profiles using clustering.
+- Identify unusual observations using anomaly detection.
+- Discover frequently co-occurring activities using association rules.
+- Combine analytical outputs into an explainable, project-defined behavioral risk score.
+- Present findings in an interactive Streamlit dashboard.
+
+## 🏗️ System Architecture
+
+```text
+                  CERT Insider Threat Dataset
+                              │
+                              ▼
+                    Data Understanding
+                              │
+                              ▼
+                  Cleaning & Preprocessing
+                              │
+                              ▼
+                    Exploratory Data Analysis
+                              │
+                              ▼
+                    Feature Engineering
+                              │
+                              ▼
+                 User-Day Behavioral Dataset
+                              │
+             ┌────────────────┼────────────────┐
+             ▼                ▼                ▼
+         Clustering     Anomaly Detection   Association
+          (K-Means)    (Isolation Forest)     Rules
+             │                │             (Apriori)
+             └────────────────┼────────────────┘
+                              ▼
+                       Risk Analysis
+                              │
+                              ▼
+                     Results & Reports
+                              │
+                              ▼
+                    Streamlit Dashboard
+```
+
+The analysis modules share a common behavioral dataset and agreed output schemas so their results can be integrated consistently.
+
+## 🧰 Technology Stack
+
+| Area | Technology | Purpose |
+|---|---|---|
+| Programming | Python | Main project language |
+| Data processing | Pandas, NumPy | Loading, cleaning, aggregation, and feature creation |
+| Exploratory analysis | Matplotlib, Seaborn | Statistical charts and data exploration |
+| Machine learning | Scikit-learn | Preprocessing, clustering, anomaly detection, and evaluation |
+| Clustering | K-Means | Grouping similar behavioral profiles |
+| Dimensionality reduction | PCA | Projecting feature data for visualization |
+| Anomaly detection | Isolation Forest | Identifying unusual user-day observations |
+| Association rule mining | mlxtend, Apriori | Discovering co-occurring behavioral activities |
+| Dashboard | Streamlit | Interactive presentation of analytical results |
+| Development | Jupyter Notebook, VS Code | Analysis and implementation |
+| Version control | Git, GitHub | Collaboration and source control |
+
+## 🔎 Analysis Modules
+
+### 1. Data Understanding & Preprocessing
+
+- Inspect the selected dataset release, files, columns, timestamps, and available labels.
+- Examine missing values, duplicate records, inconsistent values, and data types.
+- Document cleaning decisions instead of applying transformations blindly.
+- Keep the raw source data unchanged.
+
+### 2. Exploratory Data Analysis (EDA)
+
+- Summarize users, events, and activity over time.
+- Explore distributions and relationships between available activity types.
+- Visualize trends and potential outliers.
+- Record findings and limitations in an EDA report.
+
+### 3. Feature Engineering
+
+The planned analysis unit is a **User-Day Behavioral Profile**: one row per user per date. Raw events are aggregated into features where the chosen dataset supports them.
+
+Potential features include:
+
+- **Login behavior:** login counts, after-hours activity, weekend activity, and failed logins if available.
+- **File behavior:** file activity counts and relevant copy/delete indicators if available.
+- **Removable-device behavior:** device usage and related file activity if available.
+- **Email behavior:** email counts, external recipients, and attachments if available.
+- **Web behavior:** website activity and external-site indicators if available.
+- **Session behavior:** session counts or duration when the available logs support reliable calculation.
+
+The final feature list must be confirmed against the selected CERT release and its actual schema. Features must not be fabricated when the source data does not contain the required information.
+
+### 4. Clustering — K-Means
+
+- Scale appropriate numerical features.
+- Compare candidate values of *K* using methods such as the Elbow Method and Silhouette Score.
+- Inspect cluster profiles before assigning descriptive names.
+- Use PCA to project data into two dimensions when useful for visualization.
+
+A cluster represents similarity in the selected features; it does not automatically mean that its members are normal or malicious.
+
+### 5. Anomaly Detection — Isolation Forest
+
+- Fit an Isolation Forest model to the selected behavioral features.
+- Produce anomaly-related scores and labels.
+- Choose and document a thresholding strategy.
+- Review detected observations using their underlying behavioral features.
+
+An anomaly means that an observation differs from the model's learned patterns. It is not, by itself, evidence of an insider threat.
+
+### 6. Association Rule Mining — Apriori
+
+- Convert suitable behavioral records into transactions.
+- Discover frequent itemsets and association rules.
+- Report **support**, **confidence**, and **lift**.
+- Interpret rules as co-occurrence patterns, not as proof of causation or malicious activity.
+
+### 7. Risk Analysis
+
+The project may combine anomaly evidence, selected behavioral indicators, and relevant association-rule evidence into a **project-defined score from 0 to 100**.
+
+The scoring formula, feature contributions, thresholds, and weights must be documented and reviewed. The score is not a calibrated probability of maliciousness and must not be used as the sole basis for decisions about a person.
+
+## 📊 Planned Dashboard
+
+The Streamlit dashboard is planned to include:
+
+| Page | Planned content |
+|---|---|
+| **Overview** | Summary metrics, activity trends, suspicious user-days, and risk distribution |
+| **User Analysis** | Search for a user and inspect behavioral profiles and history |
+| **Anomaly Detection** | Ranked unusual observations, scores, and supporting indicators |
+| **Clusters** | Cluster distribution, profile summaries, and PCA visualization |
+| **Association Rules** | Rules with support, confidence, and lift |
+| **Reports** | Key findings, visualizations, and analytical summaries |
+
+The dashboard will display only metrics and results that have actually been generated by the pipeline.
+
+## 📂 Project Structure
+
+```text
+insider-threat-detection/
+├── data/
+│   ├── raw/                 # Original dataset files (not committed)
+│   ├── processed/           # Cleaned event data
+│   ├── features/             # User-Day behavioral features
+│   └── README.md
+├── notebooks/                # Exploratory analysis and experiments
+├── src/
+│   ├── preprocessing/        # Data loading and cleaning
+│   ├── features/              # Feature engineering
+│   ├── clustering/            # K-Means and cluster prediction
+│   ├── anomaly/               # Isolation Forest and risk scoring
+│   ├── association/           # Apriori and association rules
+│   ├── evaluation/            # Evaluation utilities
+│   └── pipeline.py            # Pipeline integration point
+├── models/                    # Saved trained models (when applicable)
+├── results/
+│   ├── clustering/
+│   ├── anomaly/
+│   ├── association/
+│   └── risk/
+├── dashboard/
+│   ├── app.py
+│   ├── pages/
+│   ├── components/
+│   └── utils/
+├── reports/                   # Methodology, findings, and figures
+├── tests/                     # Automated tests
+├── main.py
+├── requirements.txt
+├── .gitignore
+└── README.md
+```
+
+## ⚙️ Installation & Setup
+
+### Prerequisites
+
+- Python 3.x
+- Git (recommended)
+- The selected CERT dataset release, obtained and used according to its applicable terms
+
+### 1. Clone the repository
+
+```bash
+git clone <repository-url>
+cd insider-threat-detection
+```
+
+If you already have the project folder, open that folder in VS Code and continue with the next steps.
+
+### 2. Create a virtual environment
+
+```powershell
+python -m venv .venv
+```
+
+### 3. Activate the environment (Windows PowerShell)
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+If PowerShell blocks activation, you can use a process-scoped policy change for the current terminal session:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+```
+
+### 4. Install dependencies
+
+```powershell
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+### 5. Add the dataset
+
+Place the files from the selected CERT release in `data/raw/`. Record the exact release and document the available columns before implementing release-specific preprocessing.
+
+**Do not commit raw, restricted, or large dataset files to GitHub.** Follow the dataset's applicable access and usage terms.
+
+### 6. Launch the dashboard
+
+```powershell
+python -m streamlit run dashboard/app.py
+```
+
+The dashboard and analysis modules are under development; the full pipeline must be implemented and connected before all planned pages can display analytical results.
+
+## 👥 Team Responsibilities
+
+The project is organized for a seven-person team. Responsibilities can be adjusted by agreement, but the interfaces and output schemas should be shared before implementation.
+
+| Team member | Responsibility | Expected deliverables |
+|---|---|---|
+| **Person 1** | Data engineering | Dataset documentation, cleaning and preprocessing code, cleaned data |
+| **Person 2** | Exploratory data analysis | EDA notebook, charts, and findings report |
+| **Person 3** | Feature engineering | User-Day feature dataset and feature dictionary |
+| **Person 4** | Clustering | Cluster labels, saved model if applicable, evaluation, and plots |
+| **Person 5** | Anomaly detection | Anomaly scores/labels, model if applicable, and evaluation |
+| **Person 6** | Association mining | Frequent itemsets, association rules, metrics, and visualizations |
+| **Person 7** | Integration and dashboard | Pipeline integration, Streamlit pages, and final demonstration |
+
+### Integration workflow
+
+1. Person 1 documents and prepares the cleaned event data.
+2. Person 2 explores the cleaned data and shares findings with the team.
+3. Person 3 builds the agreed User-Day feature dataset.
+4. Persons 4, 5, and 6 consume the same feature definitions and produce their respective outputs.
+5. The team agrees on join keys and output column names before integration.
+6. Person 7 combines compatible outputs and connects them to the dashboard.
+7. The team tests the end-to-end workflow and documents limitations.
+
+**Integration convention:** where applicable, use a consistent user identifier and date as the User-Day join key. Document any exceptions and ensure that joining outputs does not duplicate or misalign records.
+
+## 🧪 Evaluation & Responsible Interpretation
+
+- Evaluate clustering with suitable internal metrics, such as Silhouette Score, where appropriate.
+- If reliable ground-truth labels are available for the selected release and evaluation setup, consider suitable classification-style metrics such as precision, recall, and F1. Do not assume these metrics are valid for every unsupervised output.
+- Avoid data leakage: keep ground-truth labels out of unsupervised model features unless a specifically justified supervised experiment is being performed.
+- Report dataset limitations, threshold choices, and the possibility of false positives.
+- Treat findings as indicators for human review, not automatic accusations or decisions about employees.
+
+## 🔐 Dataset & Repository Notes
+
+- The exact CERT release/version has **not yet been specified in this README** and must be recorded by the team.
+- Dataset files and available fields can differ by release; verify the actual schema before finalizing features.
+- Keep raw data out of version control. Share only files that the team is permitted to distribute.
+- Do not commit credentials, private configuration, or environment files.
+- Store methodology, feature definitions, and reproducible instructions alongside the code.
+
+## 🗺️ Development Status
+
+**Current status: Project structure initialized; analysis modules and dashboard are under development.**
+
+Planned capabilities described in this README are project goals, not a claim that all algorithms, outputs, or dashboard pages are already implemented.
+
+## 🚀 Expected Deliverables
+
+1. **Data Mining Pipeline:** preprocessing, feature engineering, and analysis modules.
+2. **Analytical Outputs:** cluster assignments, anomaly results, association rules, and documented risk indicators.
+3. **Interactive Dashboard:** an interface for exploring users, behavioral patterns, and analytical evidence.
+4. **Project Documentation:** dataset notes, feature dictionary, methodology, evaluation, and limitations.
+
+---
