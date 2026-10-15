@@ -1,6 +1,5 @@
 # Python
 __pycache__/
-*.py[cod]
 *.egg-info/
 
 # Virtual Environment
@@ -19,18 +18,16 @@ env/
 .vscode/
 .idea/
 
+
+
+
+*.py[cod]
+
 # Operating System
 .DS_Store
 Thumbs.db
 
-# Generated models and results
-models/*
-!models/.gitkeep
-
-results/*
-!results/.gitkeep
-
-# Dataset files
+# Dataset files (too large for GitHub; download separately)
 data/raw/*
 !data/raw/.gitkeep
 
