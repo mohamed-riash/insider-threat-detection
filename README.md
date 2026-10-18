@@ -272,13 +272,13 @@ The project is organized for a seven-person team. Responsibilities can be adjust
 
 | Team member | Responsibility | Expected deliverables |
 |---|---|---|
-| **Doha** | Data engineering | Dataset documentation, cleaning and preprocessing code, cleaned data |
+| **Mohamed** | Data engineering | Dataset documentation, cleaning and preprocessing code, cleaned data |
 | **Esraa** | Exploratory data analysis | EDA notebook, charts, and findings report |
 | **Islam** | Feature engineering | User-Day feature dataset and feature dictionary |
 | **Maraim** | Clustering | Cluster labels, saved model if applicable, evaluation, and plots |
 | **Entsar** | Anomaly detection | Anomaly scores/labels, model if applicable, and evaluation |
 | **Asmaa** | Association mining | Frequent itemsets, association rules, metrics, and visualizations |
-| **Mohamed** | Integration and dashboard | Pipeline integration, Streamlit pages, and final demonstration |
+| **Doha** | Integration and dashboard | Pipeline integration, Streamlit pages, and final demonstration |
 
 ### Integration workflow
 
