@@ -36,3 +36,7 @@ data/processed/*
 
 data/features/*
 !data/features/.gitkeep
+
+# Cleaned data (~1.6 GB)
+data/cleaned/*
+!data/cleaned/.gitkeep
