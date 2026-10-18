@@ -170,7 +170,8 @@ The dashboard will display only metrics and results that have actually been gene
 insider-threat-detection/
 ├── data/
 │   ├── raw/                 # Original dataset files (not committed)
-│   ├── processed/           # Cleaned event data
+│   ├── cleaned/             # Cleaned data files (not committed)
+│   ├── processed/           # Other processed data
 │   ├── features/             # User-Day behavioral features
 │   └── README.md
 ├── notebooks/                # Exploratory analysis and experiments
@@ -250,7 +251,14 @@ Place the files from the selected CERT release in `data/raw/`. Record the exact 
 
 **Do not commit raw, restricted, or large dataset files to GitHub.** Follow the dataset's applicable access and usage terms.
 
-### 6. Launch the dashboard
+### 6. Run the data understanding and cleaning notebooks
+
+1. `notebooks/01_data_understanding.ipynb`: inspects the raw files and writes the data dictionary to `reports/data_dictionary.xlsx`.
+2. `notebooks/02_data_cleaning.ipynb`: cleans the data and writes `logon_clean.csv`, `device_clean.csv`, `file_clean.csv`, `email_clean.csv` and `insiders_clean.csv` to `data/cleaned/`.
+
+The cleaning steps and results are documented in `reports/cleaning_report.md`. Each notebook takes a few minutes because `email.csv` is about 1.3 GB.
+
+### 7. Launch the dashboard
 
 ```powershell
 python -m streamlit run dashboard/app.py
@@ -294,7 +302,7 @@ The project is organized for a seven-person team. Responsibilities can be adjust
 
 ## 🔐 Dataset & Repository Notes
 
-- The exact CERT release/version has **not yet been specified in this README** and must be recorded by the team.
+- The dataset used is **CERT r4.2**. The raw `insiders.csv` covers several releases; `data/cleaned/insiders_clean.csv` keeps only the r4.2 insiders.
 - Dataset files and available fields can differ by release; verify the actual schema before finalizing features.
 - Keep raw data out of version control. Share only files that the team is permitted to distribute.
 - Do not commit credentials, private configuration, or environment files.
