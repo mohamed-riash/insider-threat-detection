@@ -1,0 +1,21 @@
+Feature,Description,Calculation Method,Data Type
+user,User identifier for the aggregated day,Copied from cleaned event logs,String
+date_only,Calendar date used for daily aggregation,Normalized event timestamp to midnight for the same date,Datetime
+login_count,Number of Logon events per user-day,Count of activity == 'Logon',Integer
+logoff_count,Number of Logoff events per user-day,Count of activity == 'Logoff',Integer
+after_hours_login,Logon events outside assumed business hours,Logon events before 08:00 or at/after 18:00,Integer
+weekend_login,Logon events on Saturday or Sunday,Logon events where day of week is Saturday or Sunday,Integer
+usb_connect_count,Number of removable-device Connect events,Count of activity == 'Connect',Integer
+usb_disconnect_count,Number of removable-device Disconnect events,Count of activity == 'Disconnect',Integer
+usb_after_hours,USB Connect events outside assumed business hours,Connect events before 08:00 or at/after 18:00,Integer
+usb_weekend_count,USB Connect events on weekends,Connect events on Saturday or Sunday,Integer
+file_copy_count,Number of file-copy event records,Count of file event IDs per user-day,Integer
+file_after_hours,File-copy events outside assumed business hours,Count of file events before 08:00 or at/after 18:00,Integer
+file_weekend_count,File-copy events on weekends,Count of file events on Saturday or Sunday,Integer
+unique_files_copied,Number of distinct filename values in file events,Nunique of filename per user-day; distinct names are not guaranteed to be distinct physical files,Integer
+email_count,Number of sent-email records per user-day,Count of email IDs per user-day,Integer
+total_email_size,Sum of recorded email sizes in bytes,"Sum of size per user-day; this is email size, not attachment size",Integer
+total_attachments,Sum of attachment counts across sent emails,Sum of attachments per user-day,Integer
+external_email_count,Messages with at least one external recipient,"Count messages with an external address in To, Cc, or Bcc; domain comparison uses INTERNAL_DOMAIN",Integer
+email_after_hours,Sent-email events outside assumed business hours,Email events before 08:00 or at/after 18:00,Integer
+email_weekend_count,Sent-email events on weekends,Email events on Saturday or Sunday,Integer
