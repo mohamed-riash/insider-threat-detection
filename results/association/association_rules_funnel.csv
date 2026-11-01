@@ -1,0 +1,8 @@
+step,n_rules,removed_in_this_step
+1. All rules generated (confidence >= 0.30),1517,0
+2. Filtered (confidence >= 0.50 and lift >= 1.2),1067,450
+3. Without structural / near-structural pairs,307,760
+4. Risk-item rules only,46,261
+5. One rule per itemset,29,17
+6. Without redundant rules = DISTINCT rules,12,17
+"7. TOP 4 strongest distinct rules (final table, max 4 per theme)",4,8

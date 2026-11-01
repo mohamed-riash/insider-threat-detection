@@ -1,0 +1,5 @@
+rule_id,antecedent,consequent,itemset,itemset_size,antecedent_support,consequent_support,support,confidence,lift,leverage,conviction,is_structural,is_near_structural,is_risk_rule,theme,strength
+R00395,FILE_AFTER_HOURS,USB_AFTER_HOURS,FILE_AFTER_HOURS + USB_AFTER_HOURS,2,0.022645,0.030198,0.020672,0.912869,30.229426,0.019988,11.130411,False,False,True,USB / files,Strong
+R00913,USB_AFTER_HOURS,FILE_COPY,FILE_COPY + USB_AFTER_HOURS,2,0.030198,0.138922,0.026194,0.867422,6.243954,0.021999,6.494859,False,False,True,USB / files,Strong
+R00932,HIGH_USB_COUNT,FILE_COPY,FILE_COPY + HIGH_USB_COUNT,2,0.024479,0.138922,0.020717,0.846335,6.092163,0.017316,5.603589,False,False,True,USB / files,Strong
+R00970,USB_WEEKEND,FILE_COPY,FILE_COPY + USB_WEEKEND,2,0.007272,0.138922,0.005998,0.824802,5.937168,0.004988,4.914895,False,False,True,USB / files,Strong
