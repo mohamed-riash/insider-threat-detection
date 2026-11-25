@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.egg-info/
+
+# Virtual Environment
+.venv/
+venv/
+env/
+
+# Environment variables
+.env
+.env.*
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+
+
+
+
+*.py[cod]
+
+# Operating System
+.DS_Store
+Thumbs.db
+
+# Dataset files (too large for GitHub; download separately)
+data/raw/*
+!data/raw/.gitkeep
+
+data/processed/*
+!data/processed/.gitkeep
+
+data/features/*
+!data/features/.gitkeep
+
+# Cleaned data (~1.6 GB)
+data/cleaned/*
+!data/cleaned/.gitkeep
