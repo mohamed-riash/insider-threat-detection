@@ -1,0 +1,64 @@
+{
+  "source": "notebooks/05_clustering.ipynb",
+  "algorithm": "KMeans (random_state=42, n_init=10) on 16 standardised daily features",
+  "selected_k": 8,
+  "final_silhouette": 0.3304,
+  "silhouette_sample_size": 3000,
+  "scores": [
+    {
+      "k": 2,
+      "inertia": 4572406.55,
+      "silhouette": 0.2094
+    },
+    {
+      "k": 3,
+      "inertia": 3912605.58,
+      "silhouette": 0.2553
+    },
+    {
+      "k": 4,
+      "inertia": 3279197.49,
+      "silhouette": 0.2647
+    },
+    {
+      "k": 5,
+      "inertia": 2916023.04,
+      "silhouette": 0.2924
+    },
+    {
+      "k": 6,
+      "inertia": 2539252.93,
+      "silhouette": 0.2954
+    },
+    {
+      "k": 7,
+      "inertia": 2239687.58,
+      "silhouette": 0.3042
+    },
+    {
+      "k": 8,
+      "inertia": 2029730.69,
+      "silhouette": 0.3304
+    },
+    {
+      "k": 9,
+      "inertia": 1862334.61,
+      "silhouette": 0.3052
+    },
+    {
+      "k": 10,
+      "inertia": 1771480.13,
+      "silhouette": 0.2901
+    },
+    {
+      "k": 11,
+      "inertia": 1696090.95,
+      "silhouette": 0.294
+    },
+    {
+      "k": 12,
+      "inertia": 1631803.36,
+      "silhouette": 0.297
+    }
+  ]
+}
