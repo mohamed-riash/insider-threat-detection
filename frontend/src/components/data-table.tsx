@@ -73,7 +73,7 @@ export function DataTable<TData extends RowData>({
         <caption className="sr-only">{caption}</caption>
         <thead>
           {headerGroups.map((group) => (
-            <tr key={group.id} className="border-b border-slate-500/10 text-xs text-slate-400">
+            <tr key={group.id} className="border-b border-ink-500/10 text-xs text-ink-400">
               {group.headers.map((header) => {
                 const meta = header.column.columnDef.meta;
                 const sortKey = meta?.sortKey;
@@ -95,8 +95,8 @@ export function DataTable<TData extends RowData>({
                         type="button"
                         onClick={() => onSortChange(sortKey)}
                         className={cn(
-                          "inline-flex items-center gap-1 rounded transition-colors hover:text-slate-100",
-                          active && "text-slate-100",
+                          "inline-flex items-center gap-1 rounded transition-colors hover:text-ink-100",
+                          active && "text-ink-100",
                           meta?.align === "right" && "flex-row-reverse",
                         )}
                       >
@@ -120,7 +120,7 @@ export function DataTable<TData extends RowData>({
             </tr>
           ))}
         </thead>
-        <tbody className="tabular divide-y divide-slate-500/10">
+        <tbody className="tabular divide-y divide-ink-500/10">
           {loading && !data
             ? Array.from({ length: skeletonRows }, (_, index) => (
                 <tr key={index}>
@@ -138,7 +138,7 @@ export function DataTable<TData extends RowData>({
                     key={row.id}
                     onClick={onRowClick ? () => onRowClick(row.original) : undefined}
                     className={cn(
-                      "transition-colors hover:bg-slate-700/20",
+                      "transition-colors hover:bg-ink-700/20",
                       onRowClick && "cursor-pointer",
                       activeRowId === id && "bg-accent/7 hover:bg-accent/10",
                     )}
@@ -149,7 +149,7 @@ export function DataTable<TData extends RowData>({
                         <td
                           key={cell.id}
                           className={cn(
-                            "px-3 py-2.5 whitespace-nowrap text-slate-300 first:pl-5 last:pr-5",
+                            "px-3 py-2.5 whitespace-nowrap text-ink-300 first:pl-5 last:pr-5",
                             alignClass[meta?.align ?? "left"],
                             meta?.className,
                           )}

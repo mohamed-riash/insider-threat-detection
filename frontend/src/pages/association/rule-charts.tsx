@@ -20,9 +20,9 @@ import type { Rule, RuleStrength } from "@/types/api";
 
 // Strength is ordinal, so it gets one hue from light to dark rather than separate colours.
 const STRENGTH_COLORS: Record<RuleStrength, string> = {
-  Strong: "#67e8f9",
-  Moderate: "#0891b2",
-  Weak: "#475569",
+  Strong: "#ebe6db",
+  Moderate: "#958e80",
+  Weak: "#57524a",
 };
 const STRENGTH_ORDER: RuleStrength[] = ["Weak", "Moderate", "Strong"];
 
@@ -34,16 +34,16 @@ interface RuleChartProps {
 
 function RuleTooltip({ rule }: { rule: Rule }) {
   return (
-    <div className="glass glass-strong max-w-xs rounded-lg px-3 py-2 text-xs">
-      <p className="font-mono text-slate-400">{rule.rule_id}</p>
-      <p className="mt-1 font-mono text-slate-100">
+    <div className="panel panel-solid max-w-xs rounded-lg px-3 py-2 text-xs">
+      <p className="font-mono text-ink-400">{rule.rule_id}</p>
+      <p className="mt-1 font-mono text-ink-100">
         {rule.antecedent} → {rule.consequent}
       </p>
-      <p className="tabular mt-1 text-slate-300">
+      <p className="tabular mt-1 text-ink-300">
         Support {formatPercent(rule.support * 100, 2)} · Confidence {formatPercent(rule.confidence * 100)} · Lift{" "}
-        <span className="font-semibold text-slate-50">{rule.lift.toFixed(2)}</span>
+        <span className="font-semibold text-ink-50">{rule.lift.toFixed(2)}</span>
       </p>
-      <p className="text-slate-500">
+      <p className="text-ink-500">
         {rule.strength} · {rule.theme}
       </p>
     </div>
@@ -92,7 +92,7 @@ export function SupportConfidenceCard({ rules, loading, onOpen }: RuleChartProps
                   />
                   <ZAxis type="number" dataKey="lift" range={[24, 220]} name="Lift" />
                   <Tooltip
-                    cursor={{ strokeDasharray: "4 4", stroke: "rgb(148 163 184 / 0.4)" }}
+                    cursor={{ strokeDasharray: "4 4", stroke: "rgb(235 230 219 / 0.4)" }}
                     content={({ active, payload }) => {
                       const rule = payload?.[0]?.payload as Rule | undefined;
                       return active && rule ? <RuleTooltip rule={rule} /> : null;
@@ -105,7 +105,7 @@ export function SupportConfidenceCard({ rules, loading, onOpen }: RuleChartProps
                       data={rules.filter((rule) => rule.strength === strength)}
                       fill={STRENGTH_COLORS[strength]}
                       fillOpacity={0.8}
-                      stroke="#111827"
+                      stroke="#0c0b0a"
                       strokeWidth={1}
                       isAnimationActive={false}
                       onClick={(point) => onOpen((point as unknown as { payload: Rule }).payload.rule_id)}
@@ -115,7 +115,7 @@ export function SupportConfidenceCard({ rules, loading, onOpen }: RuleChartProps
                 </ScatterChart>
               </ResponsiveContainer>
             </div>
-            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400">
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-400">
               {[...STRENGTH_ORDER].reverse().map((strength) => (
                 <span key={strength} className="inline-flex items-center gap-1.5">
                   <span className="size-2.5 rounded-full" style={{ backgroundColor: STRENGTH_COLORS[strength] }} aria-hidden />
@@ -167,7 +167,7 @@ export function LiftComparisonCard({ rules, loading, onOpen }: RuleChartProps) {
                   isAnimationActive={false}
                   className="cursor-pointer"
                   onClick={(entry) => onOpen((entry as unknown as Rule).rule_id)}
-                  label={{ position: "right", fill: "#cbd5e1", fontSize: 11, formatter: (value: unknown) => Number(value).toFixed(1) }}
+                  label={{ position: "right", fill: "#d6d0c3", fontSize: 11, formatter: (value: unknown) => Number(value).toFixed(1) }}
                 >
                   {top.map((rule) => (
                     <Cell key={rule.rule_id} fill={STRENGTH_COLORS[rule.strength]} />

@@ -87,3 +87,21 @@ def risk_summary(start: date | None, end: date | None) -> dict:
         "timeline": daily_timeline(period),
         "thresholds": data_service.risk_config()["risk_level_thresholds"],
     }
+
+
+def radar() -> dict:
+    """Every user with just what the radar needs; small enough to send in one response."""
+    users = data_service.users()
+    return {
+        "items": records(
+            users.sort_values("user_id"),
+            {
+                "user_id": "user_id",
+                "user_risk_score": "risk_score",
+                "user_risk_level": "risk_level",
+                "cluster_id": "cluster_id",
+                "anomaly_days": "anomaly_days",
+                "score_source": "score_source",
+            },
+        )
+    }

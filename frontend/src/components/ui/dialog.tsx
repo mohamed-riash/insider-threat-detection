@@ -33,19 +33,19 @@ export function Dialog({ open, onClose, title, description, children, className 
         if (event.target === event.currentTarget) onClose();
       }}
       className={cn(
-        "glass glass-strong m-auto max-h-[min(90dvh,900px)] w-[min(960px,calc(100vw-2rem))] overflow-hidden p-0 text-slate-200",
-        "backdrop:bg-slate-950/70 backdrop:backdrop-blur-sm open:animate-fade-in",
+        "panel panel-solid m-auto max-h-[min(90dvh,900px)] w-[min(960px,calc(100vw-2rem))] overflow-hidden p-0 text-ink-200",
+        "backdrop:bg-ink-950/70 backdrop:backdrop-blur-sm open:animate-fade-in",
         className,
       )}
     >
       {open && (
         <div className="flex max-h-[min(90dvh,900px)] flex-col">
-          <header className="flex items-start justify-between gap-4 border-b border-slate-500/10 px-6 py-4">
+          <header className="flex items-start justify-between gap-4 border-b border-ink-500/10 px-6 py-4">
             <div className="min-w-0">
-              <h2 id={titleId} className="text-base font-semibold text-slate-50">
+              <h2 id={titleId} className="text-base font-semibold text-ink-50">
                 {title}
               </h2>
-              {description && <div className="mt-0.5 text-xs text-slate-400">{description}</div>}
+              {description && <div className="mt-0.5 text-xs text-ink-400">{description}</div>}
             </div>
             <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">
               <X />

@@ -53,11 +53,11 @@ export function ReportsPage() {
         <CardHeader title="CSV exports" description="Downloads use the selected date range where it applies" />
         <CardContent className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
           {EXPORTS.map((item) => (
-            <div key={item.dataset} className="flex flex-col justify-between gap-3 rounded-xl border border-slate-500/15 bg-slate-900/40 p-4">
+            <div key={item.dataset} className="flex flex-col justify-between gap-3 rounded-xl border border-ink-500/15 bg-ink-900/40 p-4">
               <div>
-                <p className="text-sm font-medium text-slate-100">{item.title}</p>
-                <p className="mt-0.5 text-xs text-slate-500">{item.description}</p>
-                {!item.usesPeriod && <p className="mt-1 text-[11px] text-slate-600">Not filtered by date</p>}
+                <p className="text-sm font-medium text-ink-100">{item.title}</p>
+                <p className="mt-0.5 text-xs text-ink-500">{item.description}</p>
+                {!item.usesPeriod && <p className="mt-1 text-[11px] text-ink-600">Not filtered by date</p>}
               </div>
               <ExportButton dataset={item.dataset} params={item.usesPeriod ? { ...range } : {}} label="Download" />
             </div>
@@ -76,9 +76,9 @@ function Report({ data }: { data: ReportSummaryResponse }) {
 
   return (
     <article className="report flex flex-col gap-6">
-      <header className="glass p-6">
-        <p className="text-xs font-medium tracking-wide text-cyan-300 uppercase">Insider Threat Detection</p>
-        <h2 className="mt-1 text-2xl font-semibold text-slate-50">Risk assessment report</h2>
+      <header className="panel p-6">
+        <p className="kicker text-accent">Insider Threat Desk · Brief</p>
+        <h2 className="mt-2 font-display text-[44px] leading-none text-ink-50">Risk assessment report</h2>
         <dl className="tabular mt-4 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-3">
           <Meta label="Reporting period" value={`${formatDay(data.period.start_date)} – ${formatDay(data.period.end_date)}`} />
           <Meta label="Dataset" value={`${formatDay(data.period.dataset_start_date)} – ${formatDay(data.period.dataset_end_date)}`} />
@@ -95,7 +95,7 @@ function Report({ data }: { data: ReportSummaryResponse }) {
           <Figure label="Anomaly days" value={formatInteger(anomalies.kpis.anomaly_days)} caption={formatPercent(anomalies.kpis.anomaly_rate_percent, 2)} />
           <Figure label="Pattern days" value={formatInteger(association.evidence.pattern_days)} caption={formatPercent(association.evidence.pattern_rate_percent)} />
         </div>
-        <p className="mt-4 text-sm leading-relaxed text-slate-300">
+        <p className="mt-4 text-sm leading-relaxed text-ink-300">
           {formatInteger(risk.kpis.critical_risk_users + risk.kpis.high_risk_users)} of {formatInteger(risk.kpis.assessed_users)} users are
           currently assessed as High or Critical. In this period, {formatInteger(risk.kpis.users_with_flagged_days)} users had at least one
           High or Critical day, and {formatInteger(anomalies.kpis.anomalies_not_high_risk)} of the{" "}
@@ -130,7 +130,7 @@ function Report({ data }: { data: ReportSummaryResponse }) {
 
       <Section title="Highest-risk days" description="High and Critical user-days in the period, highest score first">
         {data.top_days.length === 0 ? (
-          <p className="text-sm text-slate-400">No High or Critical days in this period.</p>
+          <p className="text-sm text-ink-400">No High or Critical days in this period.</p>
         ) : (
           <SimpleTable
             headers={["User", "Date", "Score", "Level", "Anomaly", "Cluster", "Strongest pattern"]}
@@ -187,7 +187,7 @@ function Report({ data }: { data: ReportSummaryResponse }) {
             formatPercent(cluster.share_percent),
             formatScore(cluster.average_risk),
             formatPercent(cluster.anomaly_rate_percent),
-            <span className="text-xs whitespace-normal text-slate-400">{cluster.description}</span>,
+            <span className="text-xs whitespace-normal text-ink-400">{cluster.description}</span>,
           ])}
         />
       </Section>
@@ -218,24 +218,24 @@ function Report({ data }: { data: ReportSummaryResponse }) {
           <WeightList title="Daily risk score" weights={data.methodology.daily_score_weights} />
           <WeightList title="User risk score" weights={data.methodology.user_score_weights} />
           <div>
-            <p className="font-medium text-slate-200">Risk levels</p>
-            <ul className="tabular mt-2 space-y-1 text-slate-300">
+            <p className="font-medium text-ink-200">Risk levels</p>
+            <ul className="tabular mt-2 space-y-1 text-ink-300">
               {Object.entries(data.methodology.risk_level_thresholds).map(([level, [low, high]]) => (
                 <li key={level} className="flex justify-between gap-4">
                   <span>{level}</span>
-                  <span className="text-slate-400">
+                  <span className="text-ink-400">
                     {low} – {high}
                   </span>
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-xs text-slate-500">
+            <p className="mt-3 text-xs text-ink-500">
               Recent window: {data.methodology.recent_window_days} days ({formatDay(data.methodology.recent_window_start)} –{" "}
               {formatDay(data.methodology.recent_window_end)})
             </p>
           </div>
         </div>
-        <ul className="mt-5 list-disc space-y-1 pl-5 text-xs text-slate-400">
+        <ul className="mt-5 list-disc space-y-1 pl-5 text-xs text-ink-400">
           {data.methodology.notes.map((note) => (
             <li key={note}>{note}</li>
           ))}
@@ -257,18 +257,18 @@ function Section({ title, description, children }: { title: string; description?
 function Meta({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-xs text-slate-500">{label}</dt>
-      <dd className="text-slate-200">{value}</dd>
+      <dt className="text-xs text-ink-500">{label}</dt>
+      <dd className="text-ink-200">{value}</dd>
     </div>
   );
 }
 
 function Figure({ label, value, caption }: { label: string; value: string; caption?: string }) {
   return (
-    <div className="rounded-xl border border-slate-500/15 bg-slate-900/40 px-4 py-3">
-      <p className="text-xs text-slate-500">{label}</p>
-      <p className="tabular mt-1 text-xl font-semibold text-slate-50">{value}</p>
-      {caption && <p className="tabular text-xs text-slate-500">{caption}</p>}
+    <div className="rounded-xl border border-ink-500/15 bg-ink-900/40 px-4 py-3">
+      <p className="kicker text-ink-500">{label}</p>
+      <p className="tabular mt-2 font-display text-[32px] leading-none text-ink-50">{value}</p>
+      {caption && <p className="tabular text-xs text-ink-500">{caption}</p>}
     </div>
   );
 }
@@ -276,7 +276,7 @@ function Figure({ label, value, caption }: { label: string; value: string; capti
 function LevelTable({ title, rows, unit }: { title: string; rows: ReportSummaryResponse["risk"]["user_distribution"]; unit: string }) {
   return (
     <div>
-      <p className="mb-2 text-sm font-medium text-slate-200">{title}</p>
+      <p className="mb-2 text-sm font-medium text-ink-200">{title}</p>
       <SimpleTable
         headers={["Level", unit, "Share"]}
         align={["left", "right", "right"]}
@@ -289,12 +289,12 @@ function LevelTable({ title, rows, unit }: { title: string; rows: ReportSummaryR
 function WeightList({ title, weights }: { title: string; weights: Record<string, number> }) {
   return (
     <div>
-      <p className="font-medium text-slate-200">{title}</p>
-      <ul className="tabular mt-2 space-y-1 text-slate-300">
+      <p className="font-medium text-ink-200">{title}</p>
+      <ul className="tabular mt-2 space-y-1 text-ink-300">
         {Object.entries(weights).map(([key, weight]) => (
           <li key={key} className="flex justify-between gap-4">
             <span>{WEIGHT_LABELS[key] ?? key}</span>
-            <span className="text-slate-400">{Math.round(weight * 100)}%</span>
+            <span className="text-ink-400">{Math.round(weight * 100)}%</span>
           </li>
         ))}
       </ul>
@@ -307,7 +307,7 @@ function SimpleTable({ headers, rows, align }: { headers: string[]; rows: ReactN
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-slate-500/15 text-xs text-slate-400">
+          <tr className="border-b border-ink-500/15 text-xs text-ink-400">
             {headers.map((header, index) => (
               <th key={header} scope="col" className={`px-2 py-2 font-medium whitespace-nowrap ${align[index] === "right" ? "text-right" : "text-left"}`}>
                 {header}
@@ -315,11 +315,11 @@ function SimpleTable({ headers, rows, align }: { headers: string[]; rows: ReactN
             ))}
           </tr>
         </thead>
-        <tbody className="tabular divide-y divide-slate-500/10">
+        <tbody className="tabular divide-y divide-ink-500/10">
           {rows.map((cells, rowIndex) => (
             <tr key={rowIndex}>
               {cells.map((cell, index) => (
-                <td key={index} className={`px-2 py-1.5 whitespace-nowrap text-slate-300 ${align[index] === "right" ? "text-right" : "text-left"}`}>
+                <td key={index} className={`px-2 py-1.5 whitespace-nowrap text-ink-300 ${align[index] === "right" ? "text-right" : "text-left"}`}>
                   {cell}
                 </td>
               ))}

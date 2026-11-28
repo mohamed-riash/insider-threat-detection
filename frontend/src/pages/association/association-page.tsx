@@ -98,16 +98,16 @@ function TopRulesCard({ rules, onOpen }: { rules: Rule[]; onOpen: (id: string) =
             key={rule.rule_id}
             type="button"
             onClick={() => onOpen(rule.rule_id)}
-            className="flex flex-col gap-3 rounded-xl border border-slate-500/15 bg-slate-900/40 p-4 text-left transition-colors hover:border-slate-400/30"
+            className="flex flex-col gap-3 rounded-xl border border-ink-500/15 bg-ink-900/40 p-4 text-left transition-colors hover:border-ink-400/30"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-xs text-slate-500">{rule.rule_id}</span>
+              <span className="font-mono text-xs text-ink-500">{rule.rule_id}</span>
               <span className="flex gap-1.5">
                 <ThemeBadge theme={rule.theme} />
                 <StrengthBadge strength={rule.strength} />
               </span>
             </div>
-            <p className="flex flex-wrap items-center gap-1.5 font-mono text-[13px] text-slate-100">
+            <p className="flex flex-wrap items-center gap-1.5 font-mono text-[13px] text-ink-100">
               {rule.antecedent}
               <ArrowRight className="size-3.5 text-accent" aria-label="implies" />
               {rule.consequent}
@@ -127,8 +127,8 @@ function TopRulesCard({ rules, onOpen }: { rules: Rule[]; onOpen: (id: string) =
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-slate-500">{label}</dt>
-      <dd className="font-medium text-slate-100">{value}</dd>
+      <dt className="text-ink-500">{label}</dt>
+      <dd className="font-medium text-ink-100">{value}</dd>
     </div>
   );
 }
@@ -143,13 +143,13 @@ function FunnelCard({ funnel }: { funnel: AssociationSummaryResponse["funnel"] }
           {funnel.map((step) => (
             <li key={step.step}>
               <div className="flex items-baseline justify-between gap-3 text-xs">
-                <span className="text-slate-300">{step.step.replace(/^\d+\.\s*/, "")}</span>
-                <span className="tabular shrink-0 font-semibold text-slate-100">{formatInteger(step.rules)}</span>
+                <span className="text-ink-300">{step.step.replace(/^\d+\.\s*/, "")}</span>
+                <span className="tabular shrink-0 font-semibold text-ink-100">{formatInteger(step.rules)}</span>
               </div>
-              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-700/40">
+              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-700/40">
                 <div className="h-full rounded-full bg-accent/80" style={{ width: `${Math.max((step.rules / max) * 100, 0.8)}%` }} />
               </div>
-              {step.removed > 0 && <p className="tabular mt-0.5 text-[11px] text-slate-500">−{formatInteger(step.removed)} removed</p>}
+              {step.removed > 0 && <p className="tabular mt-0.5 text-[11px] text-ink-500">−{formatInteger(step.removed)} removed</p>}
             </li>
           ))}
         </ol>
@@ -168,36 +168,36 @@ function PatternDaysCard({ rows, onOpen }: { rows: AssociationSummaryResponse["p
       />
       <CardContent className="px-0 pb-2">
         {rows.length === 0 ? (
-          <p className="px-5 text-sm text-slate-400">No pattern matched any day in this period.</p>
+          <p className="px-5 text-sm text-ink-400">No pattern matched any day in this period.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-180 text-sm">
               <thead>
-                <tr className="border-b border-slate-500/10 text-xs text-slate-400">
+                <tr className="border-b border-ink-500/10 text-xs text-ink-400">
                   <th scope="col" className="py-2.5 pr-3 pl-5 text-left font-medium">Pattern</th>
                   <th scope="col" className="px-3 py-2.5 text-right font-medium">Lift</th>
                   <th scope="col" className="px-3 py-2.5 text-left font-medium">Matching days</th>
                   <th scope="col" className="py-2.5 pr-5 pl-3 text-right font-medium">Users</th>
                 </tr>
               </thead>
-              <tbody className="tabular divide-y divide-slate-500/10">
+              <tbody className="tabular divide-y divide-ink-500/10">
                 {rows.map((row) => (
-                  <tr key={row.rule_id} onClick={() => onOpen(row.rule_id)} className="cursor-pointer hover:bg-slate-700/20">
+                  <tr key={row.rule_id} onClick={() => onOpen(row.rule_id)} className="cursor-pointer hover:bg-ink-700/20">
                     <td className="py-2.5 pr-3 pl-5">
-                      <button type="button" className="text-left font-mono text-[13px] text-slate-100 hover:text-cyan-300">
+                      <button type="button" className="text-left font-mono text-[13px] text-ink-100 hover:text-signal-300">
                         {row.itemset ?? row.rule_id}
                       </button>
                     </td>
-                    <td className="px-3 py-2.5 text-right text-slate-300">{row.lift?.toFixed(1) ?? "—"}</td>
+                    <td className="px-3 py-2.5 text-right text-ink-300">{row.lift?.toFixed(1) ?? "—"}</td>
                     <td className="px-3 py-2.5">
                       <span className="flex items-center gap-2">
-                        <span className="h-1.5 w-40 overflow-hidden rounded-full bg-slate-700/40">
+                        <span className="h-1.5 w-40 overflow-hidden rounded-full bg-ink-700/40">
                           <span className="block h-full rounded-full bg-accent/80" style={{ width: `${(row.days / max) * 100}%` }} />
                         </span>
-                        <span className="text-slate-100">{formatInteger(row.days)}</span>
+                        <span className="text-ink-100">{formatInteger(row.days)}</span>
                       </span>
                     </td>
-                    <td className="py-2.5 pr-5 pl-3 text-right text-slate-300">{formatInteger(row.users)}</td>
+                    <td className="py-2.5 pr-5 pl-3 text-right text-ink-300">{formatInteger(row.users)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -239,14 +239,14 @@ function RuleExplorer({ onOpen }: { onOpen: (id: string) => void }) {
     () => [
       ruleColumn.accessor("rule_id", {
         header: "Rule",
-        cell: (info) => <span className="font-mono text-xs text-slate-500">{info.getValue()}</span>,
+        cell: (info) => <span className="font-mono text-xs text-ink-500">{info.getValue()}</span>,
       }),
       ruleColumn.display({
         id: "rule",
         header: "Antecedent → consequent",
         meta: { className: "whitespace-normal" },
         cell: (info) => (
-          <span className="flex flex-wrap items-center gap-1 font-mono text-xs text-slate-100">
+          <span className="flex flex-wrap items-center gap-1 font-mono text-xs text-ink-100">
             {info.row.original.antecedent}
             <ArrowRight className="size-3 text-accent" aria-label="implies" />
             {info.row.original.consequent}
@@ -266,7 +266,7 @@ function RuleExplorer({ onOpen }: { onOpen: (id: string) => void }) {
       ruleColumn.accessor("lift", {
         header: "Lift",
         meta: { sortKey: "lift", align: "right" },
-        cell: (info) => <span className="font-semibold text-slate-100">{info.getValue().toFixed(2)}</span>,
+        cell: (info) => <span className="font-semibold text-ink-100">{info.getValue().toFixed(2)}</span>,
       }),
       ruleColumn.accessor("theme", { header: "Theme", cell: (info) => <ThemeBadge theme={info.getValue()} /> }),
       ruleColumn.accessor("strength", { header: "Strength", cell: (info) => <StrengthBadge strength={info.getValue()} /> }),
@@ -274,11 +274,11 @@ function RuleExplorer({ onOpen }: { onOpen: (id: string) => void }) {
         header: "Structural",
         cell: (info) =>
           info.getValue() ? (
-            <span title="The items describe the same event twice, so the rule restates how the data was built" className="text-xs text-slate-500">
+            <span title="The items describe the same event twice, so the rule restates how the data was built" className="text-xs text-ink-500">
               Yes
             </span>
           ) : (
-            <span className="text-xs text-slate-400">No</span>
+            <span className="text-xs text-ink-400">No</span>
           ),
       }),
     ],
@@ -355,7 +355,7 @@ function RuleExplorer({ onOpen }: { onOpen: (id: string) => void }) {
           title="Rules"
           description={query.data ? `${formatInteger(query.data.pagination.total)} rules match. Click a rule for details and evidence.` : "Loading rules…"}
         />
-        <div className="mt-4 border-t border-slate-500/10" />
+        <div className="mt-4 border-t border-ink-500/10" />
         <DataTable
           caption="Association rules"
           columns={columns}
@@ -391,7 +391,7 @@ function ItemsetsCard() {
       itemsetColumn.accessor("itemset", {
         header: "Itemset",
         meta: { className: "whitespace-normal" },
-        cell: (info) => <span className="font-mono text-xs text-slate-100">{info.getValue()}</span>,
+        cell: (info) => <span className="font-mono text-xs text-ink-100">{info.getValue()}</span>,
       }),
       itemsetColumn.accessor("size", { header: "Items", meta: { align: "right" }, cell: (info) => info.getValue() }),
       itemsetColumn.accessor("support", {
@@ -399,7 +399,7 @@ function ItemsetsCard() {
         meta: { align: "right" },
         cell: (info) => (
           <span className="inline-flex items-center gap-2">
-            <span className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-700/40">
+            <span className="h-1.5 w-20 overflow-hidden rounded-full bg-ink-700/40">
               <span className="block h-full rounded-full bg-accent/80" style={{ width: `${info.getValue() * 100}%` }} />
             </span>
             {formatPercent(info.getValue() * 100, 2)}

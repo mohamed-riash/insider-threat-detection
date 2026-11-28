@@ -40,7 +40,7 @@ export function ClusteringPage() {
 
   return (
     <Page>
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-ink-500">
         K-Means was trained once on every user-day, so this page always covers the full dataset and ignores the date
         filter.
       </p>
@@ -100,10 +100,10 @@ function ClusterProfiles({ clusters, selected, onSelect }: { clusters: ClusterSu
   return (
     <section aria-labelledby="cluster-profiles-title">
       <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h2 id="cluster-profiles-title" className="text-[15px] font-semibold text-slate-100">
+        <h2 id="cluster-profiles-title" className="font-display text-[26px] leading-none text-ink-50">
           Cluster profiles
         </h2>
-        <p className="text-xs text-slate-500">Select a cluster to see its members and how it compares</p>
+        <p className="text-xs text-ink-500">Select a cluster to see its members and how it compares</p>
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {clusters.map((cluster) => (
@@ -113,19 +113,19 @@ function ClusterProfiles({ clusters, selected, onSelect }: { clusters: ClusterSu
             aria-pressed={selected === cluster.cluster_id}
             onClick={() => onSelect(cluster.cluster_id)}
             className={cn(
-              "glass flex flex-col gap-3 p-4 text-left transition-[border-color,transform] hover:-translate-y-0.5 hover:border-slate-400/25",
+              "panel flex flex-col gap-3 p-4 text-left transition-[border-color,transform] hover:-translate-y-0.5 hover:border-ink-400/25",
               selected === cluster.cluster_id && "border-accent/50 ring-1 ring-accent/30",
             )}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-2 text-sm font-semibold text-slate-50">
+              <span className="flex items-center gap-2 text-sm font-semibold text-ink-50">
                 <span className="size-3 rounded-sm" style={{ backgroundColor: clusterColor(cluster.cluster_id) }} aria-hidden />
                 Cluster {cluster.cluster_id}
               </span>
-              <span className="tabular text-xs text-slate-400">{formatPercent(cluster.share_percent)} of days</span>
+              <span className="tabular text-xs text-ink-400">{formatPercent(cluster.share_percent)} of days</span>
             </div>
-            <p className="min-h-10 text-xs leading-relaxed text-slate-300">{cluster.description}</p>
-            <dl className="tabular grid grid-cols-3 gap-2 border-t border-slate-500/10 pt-3 text-xs">
+            <p className="min-h-10 text-xs leading-relaxed text-ink-300">{cluster.description}</p>
+            <dl className="tabular grid grid-cols-3 gap-2 border-t border-ink-500/10 pt-3 text-xs">
               <Stat label="Users" value={formatInteger(cluster.users)} />
               <Stat label="Avg risk" value={formatScore(cluster.average_risk)} />
               <Stat label="Anomalies" value={formatPercent(cluster.anomaly_rate_percent)} />
@@ -140,8 +140,8 @@ function ClusterProfiles({ clusters, selected, onSelect }: { clusters: ClusterSu
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-slate-500">{label}</dt>
-      <dd className="font-medium text-slate-100">{value}</dd>
+      <dt className="text-ink-500">{label}</dt>
+      <dd className="font-medium text-ink-100">{value}</dd>
     </div>
   );
 }
@@ -156,8 +156,8 @@ function ClusterDetailSection({ clusterId, clusters, onClose }: { clusterId: num
       <Card className="flex-row flex-wrap items-center gap-4 p-5">
         <span className="size-4 rounded" style={{ backgroundColor: clusterColor(clusterId) }} aria-hidden />
         <div className="min-w-0 flex-1">
-          <h2 className="text-lg font-semibold text-slate-50">Cluster {clusterId}</h2>
-          {data ? <p className="text-sm text-slate-300">{data.description}</p> : <Skeleton className="mt-1 h-4 w-72" />}
+          <h2 className="text-lg font-semibold text-ink-50">Cluster {clusterId}</h2>
+          {data ? <p className="text-sm text-ink-300">{data.description}</p> : <Skeleton className="mt-1 h-4 w-72" />}
         </div>
         {data && (
           <div className="flex flex-wrap gap-1.5">
@@ -166,7 +166,7 @@ function ClusterDetailSection({ clusterId, clusters, onClose }: { clusterId: num
                 key={trait.feature}
                 className={cn(
                   "rounded-full border px-2 py-0.5 text-xs",
-                  trait.z_score > 0 ? "border-orange-400/30 bg-orange-500/10 text-orange-200" : "border-sky-400/30 bg-sky-500/10 text-sky-200",
+                  trait.z_score > 0 ? "border-elevated/30 bg-elevated/10 text-elevated" : "border-reduced/30 bg-reduced/10 text-reduced",
                 )}
               >
                 {trait.z_score > 0 ? "▲" : "▼"} {trait.label}
@@ -197,15 +197,15 @@ function ClusterDetailSection({ clusterId, clusters, onClose }: { clusterId: num
               <Card>
                 <CardHeader title="Most frequent users" description="Users with the most days in this cluster" />
                 <CardContent className="px-2 pt-2">
-                  <ul className="divide-y divide-slate-500/10">
+                  <ul className="divide-y divide-ink-500/10">
                     {data.top_users.map((user) => (
                       <li key={user.user_id}>
                         <Link
                           to={withSharedParams(`/users/${user.user_id}`, search)}
-                          className="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-slate-700/25"
+                          className="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-ink-700/25"
                         >
-                          <span className="flex-1 font-mono text-sm text-slate-100">{user.user_id}</span>
-                          <span className="tabular text-xs text-slate-400">{formatInteger(user.days)} days</span>
+                          <span className="flex-1 font-mono text-sm text-ink-100">{user.user_id}</span>
+                          <span className="tabular text-xs text-ink-400">{formatInteger(user.days)} days</span>
                           <RiskBadge level={user.risk_level} />
                         </Link>
                       </li>
@@ -234,31 +234,31 @@ function FeatureComparisonCard({ detail }: { detail: ClusterDetail }) {
           const low = ratio !== null && ratio <= 0.5;
           return (
             <div key={feature.feature} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 text-sm">
-              <span className="truncate text-slate-300" title={feature.label}>
+              <span className="truncate text-ink-300" title={feature.label}>
                 {feature.label}
               </span>
-              <span className="tabular text-xs text-slate-400">
-                <span className="text-slate-100">{formatCompact(feature.cluster_mean)}</span> vs {formatCompact(feature.overall_mean)}
+              <span className="tabular text-xs text-ink-400">
+                <span className="text-ink-100">{formatCompact(feature.cluster_mean)}</span> vs {formatCompact(feature.overall_mean)}
                 <span
                   className={cn(
                     "ml-2 inline-block w-12 rounded px-1 text-right",
-                    elevated ? "bg-orange-500/15 text-orange-300" : low ? "bg-sky-500/15 text-sky-300" : "text-slate-500",
+                    elevated ? "bg-elevated/15 text-elevated" : low ? "bg-reduced/15 text-reduced" : "text-ink-500",
                   )}
                 >
                   {ratio === null ? "—" : `${ratio.toFixed(1)}×`}
                 </span>
               </span>
-              <div className="relative col-span-2 h-1 rounded-full bg-slate-700/40">
+              <div className="relative col-span-2 h-1 rounded-full bg-ink-700/40">
                 <div
-                  className={cn("h-full rounded-full", elevated ? "bg-orange-400" : low ? "bg-sky-400" : "bg-slate-400/70")}
+                  className={cn("h-full rounded-full", elevated ? "bg-elevated" : low ? "bg-reduced" : "bg-ink-400/70")}
                   style={{ width: `${ratio === null ? 0 : Math.min(ratio / 3, 1) * 100}%` }}
                 />
-                <span className="absolute top-1/2 h-2.5 w-px -translate-y-1/2 bg-slate-300/60" style={{ left: "33.3%" }} aria-hidden />
+                <span className="absolute top-1/2 h-2.5 w-px -translate-y-1/2 bg-ink-300/60" style={{ left: "33.3%" }} aria-hidden />
               </div>
             </div>
           );
         })}
-        <p className="text-xs text-slate-500 md:col-span-2">
+        <p className="text-xs text-ink-500 md:col-span-2">
           The tick marks the overall average (1×); bars are capped at 3×. Orange is at least twice the average, blue at most half.
         </p>
       </CardContent>
@@ -274,7 +274,7 @@ function ComparisonCard({ clusters, selected }: { clusters: ClusterSummary[]; se
         <div className="overflow-x-auto">
           <table className="w-full min-w-190 text-sm">
             <thead>
-              <tr className="border-b border-slate-500/10 text-xs text-slate-400">
+              <tr className="border-b border-ink-500/10 text-xs text-ink-400">
                 {["Cluster", "User-days", "Users", "Share", "Avg risk", "High/critical days", "Anomaly rate", "Avg deviation"].map((label, index) => (
                   <th key={label} scope="col" className={cn("px-3 py-2.5 font-medium first:pl-5 last:pr-5", index === 0 ? "text-left" : "text-right")}>
                     {label}
@@ -282,22 +282,22 @@ function ComparisonCard({ clusters, selected }: { clusters: ClusterSummary[]; se
                 ))}
               </tr>
             </thead>
-            <tbody className="tabular divide-y divide-slate-500/10">
+            <tbody className="tabular divide-y divide-ink-500/10">
               {clusters.map((cluster) => (
                 <tr key={cluster.cluster_id} className={cn(cluster.cluster_id === selected && "bg-accent/7")}>
                   <td className="py-2.5 pr-3 pl-5">
-                    <span className="flex items-center gap-2 text-slate-100">
+                    <span className="flex items-center gap-2 text-ink-100">
                       <span className="size-2.5 rounded-sm" style={{ backgroundColor: clusterColor(cluster.cluster_id) }} aria-hidden />
                       Cluster {cluster.cluster_id}
                     </span>
                   </td>
-                  <td className="px-3 py-2.5 text-right text-slate-300">{formatInteger(cluster.user_days)}</td>
-                  <td className="px-3 py-2.5 text-right text-slate-300">{formatInteger(cluster.users)}</td>
-                  <td className="px-3 py-2.5 text-right text-slate-300">{formatPercent(cluster.share_percent)}</td>
-                  <td className="px-3 py-2.5 text-right font-semibold text-slate-100">{formatScore(cluster.average_risk)}</td>
-                  <td className="px-3 py-2.5 text-right text-slate-300">{formatInteger(cluster.high_critical_days)}</td>
-                  <td className="px-3 py-2.5 text-right text-slate-300">{formatPercent(cluster.anomaly_rate_percent)}</td>
-                  <td className="py-2.5 pr-5 pl-3 text-right text-slate-300">{formatScore(cluster.average_behavior_deviation)}</td>
+                  <td className="px-3 py-2.5 text-right text-ink-300">{formatInteger(cluster.user_days)}</td>
+                  <td className="px-3 py-2.5 text-right text-ink-300">{formatInteger(cluster.users)}</td>
+                  <td className="px-3 py-2.5 text-right text-ink-300">{formatPercent(cluster.share_percent)}</td>
+                  <td className="px-3 py-2.5 text-right font-semibold text-ink-100">{formatScore(cluster.average_risk)}</td>
+                  <td className="px-3 py-2.5 text-right text-ink-300">{formatInteger(cluster.high_critical_days)}</td>
+                  <td className="px-3 py-2.5 text-right text-ink-300">{formatPercent(cluster.anomaly_rate_percent)}</td>
+                  <td className="py-2.5 pr-5 pl-3 text-right text-ink-300">{formatScore(cluster.average_behavior_deviation)}</td>
                 </tr>
               ))}
             </tbody>
@@ -333,7 +333,7 @@ function MembersCard({ clusterId }: { clusterId: number }) {
       column.accessor("user_id", {
         header: "User ID",
         meta: { sortKey: "user_id" },
-        cell: (info) => <span className="font-mono text-slate-100">{info.getValue()}</span>,
+        cell: (info) => <span className="font-mono text-ink-100">{info.getValue()}</span>,
       }),
       column.accessor("date", { header: "Date", meta: { sortKey: "date" }, cell: (info) => formatDay(info.getValue()) }),
       column.accessor("risk_score", {
@@ -344,7 +344,7 @@ function MembersCard({ clusterId }: { clusterId: number }) {
       column.accessor("risk_level", { header: "Level", cell: (info) => <RiskBadge level={info.getValue()} /> }),
       column.accessor("is_anomaly", {
         header: "Anomaly",
-        cell: (info) => (info.getValue() ? <span className="text-violet-300">Yes</span> : <span className="text-slate-500">No</span>),
+        cell: (info) => (info.getValue() ? <span className="text-signal-300">Yes</span> : <span className="text-ink-500">No</span>),
       }),
       column.accessor("login_count", { header: "Logons", meta: { align: "right" }, cell: (info) => formatInteger(info.getValue()) }),
       column.accessor("usb_connect_count", { header: "USB", meta: { align: "right" }, cell: (info) => formatInteger(info.getValue()) }),

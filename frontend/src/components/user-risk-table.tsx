@@ -71,12 +71,12 @@ export function UserRiskTable({ title, description, defaultSort }: UserRiskTable
             <Link
               to={withSharedParams(`/users/${info.getValue()}`, locationSearch)}
               onClick={(event) => event.stopPropagation()}
-              className="font-mono text-slate-100 hover:text-cyan-300"
+              className="font-mono text-ink-100 hover:text-signal-300"
             >
               {info.getValue()}
             </Link>
             {info.row.original.score_source === "historical" && (
-              <span title="No activity in the last 30 days, so this is the historical score" className="text-slate-500">
+              <span title="No activity in the last 30 days, so this is the historical score" className="text-ink-500">
                 <History className="size-3.5" aria-label="Historical score" />
               </span>
             )}
@@ -119,7 +119,7 @@ export function UserRiskTable({ title, description, defaultSort }: UserRiskTable
       }),
       column.accessor("last_assessment", {
         header: "Last assessment",
-        meta: { sortKey: "last_assessment", align: "right", className: "text-slate-400" },
+        meta: { sortKey: "last_assessment", align: "right", className: "text-ink-400" },
         cell: (info) => formatDay(info.getValue()),
       }),
     ],
@@ -187,7 +187,7 @@ export function UserRiskTable({ title, description, defaultSort }: UserRiskTable
         emptyDescription="Try removing a filter or widening the search."
       />
       {query.isError && !query.data && (
-        <p role="alert" className="px-5 py-4 text-sm text-red-300">
+        <p role="alert" className="px-5 py-4 text-sm text-elevated">
           Couldn't load users. <button className="underline" onClick={() => void query.refetch()}>Try again</button>
         </p>
       )}

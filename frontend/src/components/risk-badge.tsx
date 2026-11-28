@@ -12,7 +12,7 @@ export function RiskBadge({ level, className }: RiskBadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap",
+        "inline-flex items-center gap-1 rounded-xs border px-1.5 py-px font-mono text-[10.5px] tracking-wider whitespace-nowrap uppercase",
         badge,
         className,
       )}

@@ -42,7 +42,7 @@ export function UserDetailPage() {
     return (
       <Page>
         {isNotFound(profile.error) || (profile.error && describeApiError(profile.error).includes("three letters")) ? (
-          <div className="glass">
+          <div className="panel">
             <EmptyState
               title={`No user called ${userId}`}
               description="Check the ID, or pick a user from the list."
@@ -65,7 +65,7 @@ export function UserDetailPage() {
     <Page>
       <Link
         to={withSharedParams("/users", search)}
-        className="inline-flex w-fit items-center gap-1.5 text-xs text-slate-400 hover:text-slate-100"
+        className="inline-flex w-fit items-center gap-1.5 text-xs text-ink-400 hover:text-ink-100"
       >
         <ArrowLeft className="size-3.5" aria-hidden />
         All users
@@ -164,15 +164,11 @@ function UserHeader({ profile }: { profile: UserProfile }) {
   return (
     <Card className="flex-row flex-wrap items-center gap-x-8 gap-y-4 p-5">
       <div>
-        <p className="text-xs text-slate-500">User</p>
-        <h2 className="font-mono text-2xl font-semibold text-slate-50">{profile.user_id}</h2>
-      </div>
-      <div>
-        <p className="text-xs text-slate-500">Overall risk score</p>
-        <p className="tabular text-2xl font-semibold text-slate-50">{formatScore(profile.risk_score)}</p>
+        <p className="kicker text-ink-500">Overall risk score</p>
+        <p className="tabular font-display text-[40px] leading-none text-ink-50">{formatScore(profile.risk_score)}</p>
       </div>
       <div className="flex flex-col gap-1">
-        <p className="text-xs text-slate-500">Current level</p>
+        <p className="kicker text-ink-500">Current level</p>
         <RiskBadge level={profile.risk_level} className="w-fit text-sm" />
       </div>
       <dl className="tabular grid grid-cols-2 gap-x-8 gap-y-1 text-sm sm:grid-cols-4">
@@ -181,7 +177,7 @@ function UserHeader({ profile }: { profile: UserProfile }) {
         <Meta label="First seen" value={formatDay(profile.first_seen)} />
         <Meta label="Last assessment" value={formatDay(profile.last_assessment)} />
       </dl>
-      <p className="tabular text-xs text-slate-500 lg:ml-auto">
+      <p className="tabular text-xs text-ink-500 lg:ml-auto">
         <CalendarDays className="mr-1 inline size-3.5 -translate-y-px" aria-hidden />
         {formatInteger(profile.observed_days)} observed days
       </p>
@@ -192,8 +188,8 @@ function UserHeader({ profile }: { profile: UserProfile }) {
 function Meta({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-xs text-slate-500">{label}</dt>
-      <dd className="text-slate-200">{value}</dd>
+      <dt className="text-xs text-ink-500">{label}</dt>
+      <dd className="text-ink-200">{value}</dd>
     </div>
   );
 }
@@ -233,7 +229,7 @@ function InvestigationTable({ userId, days, loading, stale, onView, exportParams
       column.accessor("date", {
         header: "Date",
         meta: { sortKey: "date" },
-        cell: (info) => <span className="text-slate-200">{formatDay(info.getValue())}</span>,
+        cell: (info) => <span className="text-ink-200">{formatDay(info.getValue())}</span>,
       }),
       column.accessor("risk_score", {
         header: "Risk",
@@ -245,18 +241,18 @@ function InvestigationTable({ userId, days, loading, stale, onView, exportParams
         header: "Anomaly",
         cell: (info) =>
           info.getValue() ? (
-            <span className="inline-flex items-center gap-1 text-violet-300">
+            <span className="inline-flex items-center gap-1 text-signal-300">
               <Activity className="size-3.5" aria-hidden />
               Yes
             </span>
           ) : (
-            <span className="text-slate-500">No</span>
+            <span className="text-ink-500">No</span>
           ),
       }),
       column.accessor("cluster_id", { header: "Cluster", meta: { align: "right" }, cell: (info) => info.getValue() }),
       column.accessor("top_pattern", {
         header: "Pattern",
-        meta: { className: "max-w-72 truncate text-slate-400" },
+        meta: { className: "max-w-72 truncate text-ink-400" },
         cell: (info) => <span title={info.getValue() ?? undefined}>{info.getValue() ?? "—"}</span>,
       }),
       column.display({

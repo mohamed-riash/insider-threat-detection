@@ -18,7 +18,7 @@ export function Pagination({ pagination, onPageChange, label = "results" }: Pagi
   return (
     <nav
       aria-label="Pagination"
-      className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-500/10 px-5 py-3 text-xs text-slate-400"
+      className="flex flex-wrap items-center justify-between gap-3 border-t border-ink-500/10 px-5 py-3 text-xs text-ink-400"
     >
       <p className="tabular">
         {formatInteger(first)}–{formatInteger(last)} of {formatInteger(total)} {label}

@@ -90,7 +90,12 @@ export function TrendCard<T>({ title, rows, metrics, getDate, getWeight, weightL
     ? toWeekly(rows, metric, getDate, getWeight)
     : rows.map((row) => ({ date: getDate(row), value: metric.value(row), weight: getWeight(row) }));
   const granularity = weekly ? "Weekly (complete weeks)" : "Daily";
-  const tickFormatter = spanDays > 120 ? formatMonth : formatShortDay;
+  const monthly = spanDays > 120;
+  const tickFormatter = monthly ? formatMonth : formatShortDay;
+  // One tick per month, on the first point of each month, so labels never repeat.
+  const monthTicks = monthly
+    ? data.filter((row, index) => index === 0 || row.date.slice(0, 7) !== data[index - 1]!.date.slice(0, 7)).map((row) => row.date)
+    : undefined;
 
   return (
     <Card>
@@ -100,7 +105,7 @@ export function TrendCard<T>({ title, rows, metrics, getDate, getWeight, weightL
         action={
           <div className="flex flex-wrap items-center gap-2">
             {metrics.length > 1 && (
-              <div role="tablist" aria-label={`${title} metric`} className="flex flex-wrap rounded-lg border border-slate-500/20 bg-slate-900/40 p-0.5">
+              <div role="tablist" aria-label={`${title} metric`} className="flex flex-wrap rounded-lg border border-ink-500/20 bg-ink-900/40 p-0.5">
                 {metrics.map((item) => (
                   <button
                     key={item.key}
@@ -110,7 +115,7 @@ export function TrendCard<T>({ title, rows, metrics, getDate, getWeight, weightL
                     onClick={() => setMetricKey(item.key)}
                     className={cn(
                       "h-7 rounded-md px-2.5 text-xs font-medium whitespace-nowrap transition-colors",
-                      item.key === metric.key ? "bg-slate-700/60 text-slate-50" : "text-slate-400 hover:text-slate-100",
+                      item.key === metric.key ? "bg-ink-700/60 text-ink-50" : "text-ink-400 hover:text-ink-100",
                     )}
                   >
                     {item.label}
@@ -123,7 +128,7 @@ export function TrendCard<T>({ title, rows, metrics, getDate, getWeight, weightL
               onClick={() => setView(view === "chart" ? "table" : "chart")}
               aria-label={view === "chart" ? "Show as table" : "Show as chart"}
               title={view === "chart" ? "Show as table" : "Show as chart"}
-              className="grid size-8 place-items-center rounded-lg border border-slate-500/20 bg-slate-900/40 text-slate-400 transition-colors hover:text-slate-100"
+              className="grid size-8 place-items-center rounded-lg border border-ink-500/20 bg-ink-900/40 text-ink-400 transition-colors hover:text-ink-100"
             >
               {view === "chart" ? <Table2 className="size-4" /> : <ChartColumn className="size-4" />}
             </button>
@@ -134,12 +139,12 @@ export function TrendCard<T>({ title, rows, metrics, getDate, getWeight, weightL
         {data.length === 0 ? (
           <EmptyState title="No data in this period" />
         ) : view === "table" ? (
-          <div className="overflow-y-auto rounded-lg border border-slate-500/10" style={{ height }}>
+          <div className="overflow-y-auto rounded-lg border border-ink-500/10" style={{ height }}>
             <table className="w-full text-sm">
               <caption className="sr-only">
                 {metric.label}, {granularity.toLowerCase()}
               </caption>
-              <thead className="sticky top-0 bg-surface text-xs text-slate-400">
+              <thead className="sticky top-0 bg-surface text-xs text-ink-400">
                 <tr>
                   <th scope="col" className="px-3 py-2 text-left font-medium">
                     {weekly ? "Week of" : "Date"}
@@ -152,12 +157,12 @@ export function TrendCard<T>({ title, rows, metrics, getDate, getWeight, weightL
                   </th>
                 </tr>
               </thead>
-              <tbody className="tabular divide-y divide-slate-500/10">
+              <tbody className="tabular divide-y divide-ink-500/10">
                 {[...data].reverse().map((row) => (
                   <tr key={row.date}>
-                    <td className="px-3 py-1.5 text-slate-300">{formatDay(row.date)}</td>
-                    <td className="px-3 py-1.5 text-right text-slate-100">{metric.format(row.value)}</td>
-                    <td className="px-3 py-1.5 text-right text-slate-400">{formatInteger(row.weight)}</td>
+                    <td className="px-3 py-1.5 text-ink-300">{formatDay(row.date)}</td>
+                    <td className="px-3 py-1.5 text-right text-ink-100">{metric.format(row.value)}</td>
+                    <td className="px-3 py-1.5 text-right text-ink-400">{formatInteger(row.weight)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -177,6 +182,7 @@ export function TrendCard<T>({ title, rows, metrics, getDate, getWeight, weightL
                 <XAxis
                   dataKey="date"
                   tickFormatter={tickFormatter}
+                  ticks={monthTicks}
                   tick={axisTick}
                   tickLine={false}
                   axisLine={false}
@@ -196,13 +202,13 @@ export function TrendCard<T>({ title, rows, metrics, getDate, getWeight, weightL
                   <ReferenceLine
                     key={reference.value}
                     y={reference.value}
-                    stroke="rgb(148 163 184 / 0.35)"
+                    stroke="rgb(235 230 219 / 0.35)"
                     strokeDasharray="4 4"
-                    label={{ value: reference.label, position: "insideTopRight", fill: "#94a3b8", fontSize: 10 }}
+                    label={{ value: reference.label, position: "insideTopRight", fill: "#958e80", fontSize: 10 }}
                   />
                 ))}
                 <Tooltip
-                  cursor={{ stroke: "rgb(148 163 184 / 0.45)", strokeWidth: 1 }}
+                  cursor={{ stroke: "rgb(235 230 219 / 0.45)", strokeWidth: 1 }}
                   content={(props) => <TrendTooltip {...props} metric={metric} weekly={weekly} weightLabel={weightLabel} />}
                 />
                 <Area
@@ -212,7 +218,7 @@ export function TrendCard<T>({ title, rows, metrics, getDate, getWeight, weightL
                   stroke={metric.color}
                   strokeWidth={2}
                   fill={`url(#${gradientId})`}
-                  activeDot={{ r: 4, strokeWidth: 2, stroke: "#111827" }}
+                  activeDot={{ r: 4, strokeWidth: 2, stroke: "#0c0b0a" }}
                   isAnimationActive={false}
                 />
               </AreaChart>
@@ -236,14 +242,14 @@ function TrendTooltip<T>({
   if (!active || !row) return null;
 
   return (
-    <div className="glass glass-strong rounded-lg px-3 py-2 text-xs shadow-lg">
-      <p className="text-slate-400">{weekly ? `Week of ${formatDay(row.date)}` : formatDay(row.date)}</p>
+    <div className="panel panel-solid rounded-lg px-3 py-2 text-xs shadow-lg">
+      <p className="text-ink-400">{weekly ? `Week of ${formatDay(row.date)}` : formatDay(row.date)}</p>
       <p className="mt-1 flex items-center gap-2">
         <span className="h-0.5 w-3 rounded-full" style={{ backgroundColor: metric.color }} aria-hidden />
-        <span className="tabular text-sm font-semibold text-slate-50">{metric.format(row.value)}</span>
-        <span className="text-slate-400">{metric.label.toLowerCase()}</span>
+        <span className="tabular text-sm font-semibold text-ink-50">{metric.format(row.value)}</span>
+        <span className="text-ink-400">{metric.label.toLowerCase()}</span>
       </p>
-      <p className="tabular mt-0.5 text-slate-500">
+      <p className="tabular mt-0.5 text-ink-500">
         {formatInteger(row.weight)} {weightLabel.toLowerCase()}
       </p>
     </div>

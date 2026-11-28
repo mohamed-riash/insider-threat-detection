@@ -136,7 +136,7 @@ function ScoreHistogramCard({ bins }: { bins: RiskSummaryResponse["score_histogr
                 <ReferenceLine
                   key={value}
                   x={value}
-                  stroke="rgb(148 163 184 / 0.35)"
+                  stroke="rgb(235 230 219 / 0.35)"
                   strokeDasharray="4 4"
                 />
               ))}
@@ -146,10 +146,10 @@ function ScoreHistogramCard({ bins }: { bins: RiskSummaryResponse["score_histogr
                   const row = payload?.[0]?.payload as (typeof data)[number] | undefined;
                   if (!active || !row) return null;
                   return (
-                    <div className="glass glass-strong rounded-lg px-3 py-2 text-xs">
-                      <p className="text-slate-400">Score {row.label}</p>
-                      <p className="tabular mt-1 text-sm font-semibold text-slate-50">{formatInteger(row.users)} users</p>
-                      <p className="text-slate-500">{row.level} band</p>
+                    <div className="panel panel-solid rounded-lg px-3 py-2 text-xs">
+                      <p className="text-ink-400">Score {row.label}</p>
+                      <p className="tabular mt-1 text-sm font-semibold text-ink-50">{formatInteger(row.users)} users</p>
+                      <p className="text-ink-500">{row.level} band</p>
                     </div>
                   );
                 }}
@@ -162,7 +162,7 @@ function ScoreHistogramCard({ bins }: { bins: RiskSummaryResponse["score_histogr
             </BarChart>
           </ResponsiveContainer>
         </div>
-        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400">
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-400">
           {(["Low", "Moderate", "High", "Critical"] as const).map((level) => {
             const { icon: Icon, color } = riskStyles[level];
             return (

@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, Query
 
 from app.core.dependencies import DateRange, PageParams, RiskLevelParam, SearchParam, date_range, page_params
-from app.schemas.risk import RiskDistributionResponse, RiskSummaryResponse, UserListResponse
+from app.schemas.risk import RadarResponse, RiskDistributionResponse, RiskSummaryResponse, UserListResponse
 from app.services import risk_service
 
 router = APIRouter(tags=["risk"])
@@ -24,6 +24,11 @@ UserSort = Literal[
 @router.get("/risk/summary", response_model=RiskSummaryResponse)
 def get_risk_summary(period: Annotated[DateRange, Depends(date_range)]):
     return risk_service.risk_summary(period.start, period.end)
+
+
+@router.get("/risk/radar", response_model=RadarResponse)
+def get_risk_radar():
+    return risk_service.radar()
 
 
 @router.get("/risk/distribution", response_model=RiskDistributionResponse)

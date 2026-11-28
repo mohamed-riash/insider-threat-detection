@@ -46,13 +46,13 @@ const TREND_METRICS: TrendMetric<DailyRow>[] = [
   key: key!,
   label: label!,
   description: `total ${description}`,
-  color: "#22d3ee",
+  color: "#ebe6db",
   value: (row: DailyRow) => Number(row[key!]),
   aggregate: "sum" as const,
   format: formatInteger,
 }));
 
-const HEAT_RAMP = ["#0f172a", "#0e3d7e", "#1757ac", "#2370cd", "#338ced", "#6aabf1", "#b6d5f8"];
+const HEAT_RAMP = ["#141311", "#2b2925", "#45413a", "#6b665c", "#9a9485", "#c9c2b1", "#f2ecdf"];
 
 export function AnalyticsPage() {
   const { range } = useDateRange();
@@ -134,12 +134,12 @@ function HourlyCard({ hourly }: { hourly: NonNullable<ActivityResponse["hourly"]
               <XAxis dataKey="hour" tick={axisTick} tickLine={false} axisLine={false} tickFormatter={(hour: number) => `${hour}:00`} interval={2} />
               <YAxis tick={axisTick} tickLine={false} axisLine={false} width={44} tickFormatter={(value: number) => `${value}%`} />
               <Tooltip
-                cursor={{ stroke: "rgb(148 163 184 / 0.45)" }}
+                cursor={{ stroke: "rgb(235 230 219 / 0.45)" }}
                 content={({ active, payload, label }) => {
                   if (!active || !payload?.length) return null;
                   return (
-                    <div className="glass glass-strong rounded-lg px-3 py-2 text-xs">
-                      <p className="text-slate-400">
+                    <div className="panel panel-solid rounded-lg px-3 py-2 text-xs">
+                      <p className="text-ink-400">
                         {String(label).padStart(2, "0")}:00 – {String(label).padStart(2, "0")}:59
                       </p>
                       {SOURCES.map((source) => {
@@ -147,8 +147,8 @@ function HourlyCard({ hourly }: { hourly: NonNullable<ActivityResponse["hourly"]
                         return (
                           <p key={source} className="mt-1 flex items-center gap-2">
                             <span className="h-0.5 w-3 rounded-full" style={{ backgroundColor: SOURCE_META[source].color }} aria-hidden />
-                            <span className="tabular w-12 font-semibold text-slate-50">{value.toFixed(1)}%</span>
-                            <span className="text-slate-400">{SOURCE_META[source].label}</span>
+                            <span className="tabular w-12 font-semibold text-ink-50">{value.toFixed(1)}%</span>
+                            <span className="text-ink-400">{SOURCE_META[source].label}</span>
                           </p>
                         );
                       })}
@@ -156,7 +156,7 @@ function HourlyCard({ hourly }: { hourly: NonNullable<ActivityResponse["hourly"]
                   );
                 }}
               />
-              <Legend verticalAlign="bottom" height={28} iconType="plainline" formatter={(value) => <span className="text-xs text-slate-400">{value}</span>} />
+              <Legend verticalAlign="bottom" height={28} iconType="plainline" formatter={(value) => <span className="text-xs text-ink-400">{value}</span>} />
               {SOURCES.map((source) => (
                 <Line
                   key={source}
@@ -166,7 +166,7 @@ function HourlyCard({ hourly }: { hourly: NonNullable<ActivityResponse["hourly"]
                   stroke={SOURCE_META[source].color}
                   strokeWidth={2}
                   dot={false}
-                  activeDot={{ r: 4, stroke: "#111827", strokeWidth: 2 }}
+                  activeDot={{ r: 4, stroke: "#0c0b0a", strokeWidth: 2 }}
                   isAnimationActive={false}
                 />
               ))}
@@ -201,7 +201,7 @@ function WeekdayHourHeatmap({ hourly }: { hourly: NonNullable<ActivityResponse["
               <tr>
                 <th scope="col" className="w-10" />
                 {Array.from({ length: 24 }, (_, hour) => (
-                  <th key={hour} scope="col" className="font-normal text-slate-500">
+                  <th key={hour} scope="col" className="font-normal text-ink-500">
                     {hour % 3 === 0 ? hour : ""}
                   </th>
                 ))}
@@ -210,7 +210,7 @@ function WeekdayHourHeatmap({ hourly }: { hourly: NonNullable<ActivityResponse["
             <tbody>
               {hourly.weekday_hour.map((row) => (
                 <tr key={row.weekday}>
-                  <th scope="row" className="pr-1 text-left font-normal text-slate-400">
+                  <th scope="row" className="pr-1 text-left font-normal text-ink-400">
                     {row.weekday}
                   </th>
                   {row.hours.map((value, hour) => (
@@ -228,7 +228,7 @@ function WeekdayHourHeatmap({ hourly }: { hourly: NonNullable<ActivityResponse["
             </tbody>
           </table>
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-500">
+        <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-ink-500">
           <span>Fewer</span>
           {HEAT_RAMP.slice(1).map((color) => (
             <span key={color} className="h-2.5 w-5 rounded-sm" style={{ backgroundColor: color }} aria-hidden />
@@ -265,27 +265,27 @@ function OffHoursCard({ sources }: { sources: ActivityResponse["sources"] }) {
                   const row = payload?.[0]?.payload as (typeof data)[number] | undefined;
                   if (!active || !row) return null;
                   return (
-                    <div className="glass glass-strong rounded-lg px-3 py-2 text-xs">
-                      <p className="text-slate-400">{label}</p>
+                    <div className="panel panel-solid rounded-lg px-3 py-2 text-xs">
+                      <p className="text-ink-400">{label}</p>
                       <p className="mt-1 flex items-center gap-2">
                         <span className="h-0.5 w-3 rounded-full" style={{ backgroundColor: colors.after_hours }} aria-hidden />
-                        <span className="tabular font-semibold text-slate-50">{formatPercent(row.after_hours)}</span>
-                        <span className="text-slate-400">after hours</span>
+                        <span className="tabular font-semibold text-ink-50">{formatPercent(row.after_hours)}</span>
+                        <span className="text-ink-400">after hours</span>
                       </p>
                       <p className="mt-1 flex items-center gap-2">
                         <span className="h-0.5 w-3 rounded-full" style={{ backgroundColor: colors.weekend }} aria-hidden />
-                        <span className="tabular font-semibold text-slate-50">{formatPercent(row.weekend)}</span>
-                        <span className="text-slate-400">at weekends</span>
+                        <span className="tabular font-semibold text-ink-50">{formatPercent(row.weekend)}</span>
+                        <span className="text-ink-400">at weekends</span>
                       </p>
                     </div>
                   );
                 }}
               />
-              <Legend verticalAlign="bottom" height={28} iconType="square" iconSize={10} formatter={(value) => <span className="text-xs text-slate-400">{value}</span>} />
+              <Legend verticalAlign="bottom" height={28} iconType="square" iconSize={10} formatter={(value) => <span className="text-xs text-ink-400">{value}</span>} />
               <Bar dataKey="after_hours" name="After hours" fill={colors.after_hours} radius={[4, 4, 0, 0]} isAnimationActive={false}
-                label={{ position: "top", fill: "#cbd5e1", fontSize: 10, formatter: (value: unknown) => `${Number(value).toFixed(1)}%` }} />
+                label={{ position: "top", fill: "#d6d0c3", fontSize: 10, formatter: (value: unknown) => `${Number(value).toFixed(1)}%` }} />
               <Bar dataKey="weekend" name="Weekend" fill={colors.weekend} radius={[4, 4, 0, 0]} isAnimationActive={false}
-                label={{ position: "top", fill: "#cbd5e1", fontSize: 10, formatter: (value: unknown) => `${Number(value).toFixed(1)}%` }} />
+                label={{ position: "top", fill: "#d6d0c3", fontSize: 10, formatter: (value: unknown) => `${Number(value).toFixed(1)}%` }} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -304,7 +304,7 @@ function WeekdayProfileCard({ rows }: { rows: ActivityResponse["weekday_profile"
           const data = rows.map((row) => ({ weekday: row.weekday, value: row.user_days ? row[key] / row.user_days : 0, days: row.user_days }));
           return (
             <div key={source}>
-              <p className="text-xs font-medium text-slate-300">{SOURCE_META[source].label}</p>
+              <p className="text-xs font-medium text-ink-300">{SOURCE_META[source].label}</p>
               <div className="mt-1 h-28" role="img" aria-label={`${SOURCE_META[source].label} events per user-day by weekday`}>
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={data} margin={{ top: 4, right: 0, bottom: 0, left: -12 }} barCategoryGap={3}>
@@ -316,10 +316,10 @@ function WeekdayProfileCard({ rows }: { rows: ActivityResponse["weekday_profile"
                         const row = payload?.[0]?.payload as (typeof data)[number] | undefined;
                         if (!active || !row) return null;
                         return (
-                          <div className="glass glass-strong rounded-lg px-3 py-2 text-xs">
-                            <p className="text-slate-400">{row.weekday}</p>
-                            <p className="tabular mt-1 font-semibold text-slate-50">{row.value.toFixed(2)} per user-day</p>
-                            <p className="tabular text-slate-500">{formatInteger(row.days)} user-days</p>
+                          <div className="panel panel-solid rounded-lg px-3 py-2 text-xs">
+                            <p className="text-ink-400">{row.weekday}</p>
+                            <p className="tabular mt-1 font-semibold text-ink-50">{row.value.toFixed(2)} per user-day</p>
+                            <p className="tabular text-ink-500">{formatInteger(row.days)} user-days</p>
                           </div>
                         );
                       }}
@@ -347,14 +347,14 @@ function DistributionsCard({ distributions }: { distributions: ActivityResponse[
         {distributions.map((distribution) => (
           <div key={distribution.feature}>
             <div className="flex items-baseline justify-between gap-2">
-              <p className="text-sm font-medium text-slate-200">{distribution.label}</p>
-              <p className="tabular text-[11px] text-slate-500">
+              <p className="text-sm font-medium text-ink-200">{distribution.label}</p>
+              <p className="tabular text-[11px] text-ink-500">
                 {formatCompact(distribution.active_days)} active · {formatCompact(distribution.zero_days)} zero days
               </p>
             </div>
             <div className="mt-2 h-36" role="img" aria-label={`Distribution of ${distribution.label} per user-day`}>
               {distribution.bins.length === 0 ? (
-                <p className="grid h-full place-items-center text-xs text-slate-500">No activity in this period</p>
+                <p className="grid h-full place-items-center text-xs text-ink-500">No activity in this period</p>
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={distribution.bins} margin={{ top: 4, right: 0, bottom: 0, left: -20 }} barCategoryGap={1}>
@@ -370,16 +370,16 @@ function DistributionsCard({ distributions }: { distributions: ActivityResponse[
                         const range =
                           row.bin_start === row.bin_end ? `${row.bin_start}` : `${row.bin_start}–${row.bin_end}`;
                         return (
-                          <div className="glass glass-strong rounded-lg px-3 py-2 text-xs">
-                            <p className="text-slate-400">
+                          <div className="panel panel-solid rounded-lg px-3 py-2 text-xs">
+                            <p className="text-ink-400">
                               {isLast ? `${row.bin_start} or more` : range} per day
                             </p>
-                            <p className="tabular mt-1 font-semibold text-slate-50">{formatInteger(row.days)} user-days</p>
+                            <p className="tabular mt-1 font-semibold text-ink-50">{formatInteger(row.days)} user-days</p>
                           </div>
                         );
                       }}
                     />
-                    <Bar dataKey="days" fill="#338ced" radius={[2, 2, 0, 0]} isAnimationActive={false} />
+                    <Bar dataKey="days" fill="#d6d0c3" radius={[2, 2, 0, 0]} isAnimationActive={false} />
                   </BarChart>
                 </ResponsiveContainer>
               )}
@@ -399,7 +399,7 @@ function FeatureSummaryCard({ rows }: { rows: ActivityResponse["feature_summary"
         <div className="overflow-x-auto">
           <table className="w-full min-w-180 text-sm">
             <thead>
-              <tr className="border-b border-slate-500/10 text-xs text-slate-400">
+              <tr className="border-b border-ink-500/10 text-xs text-ink-400">
                 <th scope="col" className="py-2.5 pr-3 pl-5 text-left font-medium">Feature</th>
                 <th scope="col" className="px-3 py-2.5 text-right font-medium">Mean</th>
                 <th scope="col" className="px-3 py-2.5 text-right font-medium">Median</th>
@@ -408,15 +408,15 @@ function FeatureSummaryCard({ rows }: { rows: ActivityResponse["feature_summary"
                 <th scope="col" className="py-2.5 pr-5 pl-3 text-right font-medium">Days with activity</th>
               </tr>
             </thead>
-            <tbody className="tabular divide-y divide-slate-500/10">
+            <tbody className="tabular divide-y divide-ink-500/10">
               {rows.map((row) => (
-                <tr key={row.feature} className="hover:bg-slate-700/20">
-                  <td className="py-2 pr-3 pl-5 text-slate-200">{row.label}</td>
-                  <td className="px-3 py-2 text-right text-slate-300">{row.mean === null ? "—" : formatCompact(row.mean)}</td>
-                  <td className="px-3 py-2 text-right text-slate-300">{row.median === null ? "—" : formatCompact(row.median)}</td>
-                  <td className="px-3 py-2 text-right text-slate-300">{row.p95 === null ? "—" : formatCompact(row.p95)}</td>
-                  <td className="px-3 py-2 text-right text-slate-300">{row.max === null ? "—" : formatCompact(row.max)}</td>
-                  <td className="py-2 pr-5 pl-3 text-right text-slate-300">{formatPercent(row.active_day_share_percent)}</td>
+                <tr key={row.feature} className="hover:bg-ink-700/20">
+                  <td className="py-2 pr-3 pl-5 text-ink-200">{row.label}</td>
+                  <td className="px-3 py-2 text-right text-ink-300">{row.mean === null ? "—" : formatCompact(row.mean)}</td>
+                  <td className="px-3 py-2 text-right text-ink-300">{row.median === null ? "—" : formatCompact(row.median)}</td>
+                  <td className="px-3 py-2 text-right text-ink-300">{row.p95 === null ? "—" : formatCompact(row.p95)}</td>
+                  <td className="px-3 py-2 text-right text-ink-300">{row.max === null ? "—" : formatCompact(row.max)}</td>
+                  <td className="py-2 pr-5 pl-3 text-right text-ink-300">{formatPercent(row.active_day_share_percent)}</td>
                 </tr>
               ))}
             </tbody>

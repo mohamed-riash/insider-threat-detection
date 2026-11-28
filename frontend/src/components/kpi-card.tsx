@@ -16,65 +16,71 @@ interface KpiCardProps {
 }
 
 const toneStyles: Record<KpiTone, string> = {
-  default: "text-cyan-300 bg-accent/10 border-accent/20",
-  anomaly: "text-violet-300 bg-violet-500/10 border-violet-400/20",
-  high: "text-orange-300 bg-risk-high/10 border-risk-high/25",
-  critical: "text-red-300 bg-risk-critical/10 border-risk-critical/25",
-  low: "text-emerald-300 bg-risk-low/10 border-risk-low/25",
+  default: "text-ink-400",
+  anomaly: "text-signal-400",
+  high: "text-risk-high",
+  critical: "text-risk-critical",
+  low: "text-risk-low",
 };
 
+/** A single figure in a ruled row: label, big numeral, footnote. */
 export function KpiCard({ label, value, icon: Icon, hint, to, tone = "default" }: KpiCardProps) {
   const body = (
     <>
-      <div className="flex items-start justify-between gap-3">
-        <span className={cn("grid size-9 place-items-center rounded-lg border", toneStyles[tone])}>
-          <Icon className="size-4.5" aria-hidden />
-        </span>
+      <div className="flex items-center justify-between gap-3">
+        <p className="kicker flex items-center gap-2 text-ink-400">
+          <Icon className={cn("size-3.5", toneStyles[tone])} aria-hidden />
+          {label}
+        </p>
         {to && (
-          <ArrowUpRight className="size-4 text-slate-600 transition-colors group-hover:text-slate-300" aria-hidden />
+          <ArrowUpRight
+            className="size-3.5 text-ink-600 transition-[color,transform] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
+            aria-hidden
+          />
         )}
       </div>
-      <div>
-        <p className="text-xs font-medium tracking-wide text-slate-400 uppercase">{label}</p>
-        <p className="tabular mt-1.5 text-[28px] leading-none font-semibold text-slate-50">{value}</p>
-        {hint && <p className="mt-2 text-xs text-slate-500">{hint}</p>}
-      </div>
+      <p className="tabular mt-4 font-display text-[44px] leading-[0.9] text-ink-50">{value}</p>
+      {hint && <p className="mt-3 text-xs leading-relaxed text-ink-500">{hint}</p>}
     </>
   );
 
-  if (!to) return <div className="glass flex flex-col gap-4 p-5">{body}</div>;
+  const className = "group relative flex min-w-0 flex-col px-5 py-5";
+  if (!to) return <div className={className}>{body}</div>;
 
   return (
-    <Link
-      to={to}
-      className="glass group flex flex-col gap-4 p-5 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-slate-400/25"
-    >
+    <Link to={to} className={cn(className, "transition-colors hover:bg-ink-100/3")}>
       {body}
+      <span
+        className="absolute inset-x-5 bottom-0 h-px origin-left scale-x-0 bg-accent transition-transform duration-300 group-hover:scale-x-100"
+        aria-hidden
+      />
     </Link>
   );
 }
 
 export function KpiCardSkeleton() {
   return (
-    <div className="glass flex flex-col gap-4 p-5">
-      <Skeleton className="size-9 rounded-lg" />
-      <div className="space-y-2.5">
-        <Skeleton className="h-3 w-24" />
-        <Skeleton className="h-7 w-20" />
-        <Skeleton className="h-3 w-32" />
-      </div>
+    <div className="flex flex-col gap-4 px-5 py-5">
+      <Skeleton className="h-3 w-28" />
+      <Skeleton className="h-10 w-24" />
+      <Skeleton className="h-3 w-36" />
     </div>
   );
 }
 
+const GRID_LAYOUT = {
+  4: "sm:grid-cols-2 xl:grid-cols-4",
+  5: "sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5",
+  6: "sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6",
+};
+
+/** Figures share one ruled frame; the 1px gap shows the frame colour as hairlines. */
 export function KpiGrid({ children, label, columns = 5 }: { children: ReactNode; label: string; columns?: 4 | 5 | 6 }) {
-  const layout = {
-    4: "sm:grid-cols-2 xl:grid-cols-4",
-    5: "sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5",
-    6: "sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6",
-  }[columns];
   return (
-    <section aria-label={label} className={cn("grid grid-cols-1 gap-4", layout)}>
+    <section
+      aria-label={label}
+      className={cn("grid grid-cols-1 gap-px overflow-hidden rounded-sm border border-ink-100/9 bg-ink-100/9 [&>*]:bg-surface", GRID_LAYOUT[columns])}
+    >
       {children}
     </section>
   );

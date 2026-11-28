@@ -55,7 +55,7 @@ export function DateRangeFilter({ value, onChange, minDate, maxDate }: DateRange
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div role="group" aria-label="Quick ranges" className="flex rounded-lg border border-slate-500/20 bg-slate-900/40 p-0.5">
+      <div role="group" aria-label="Quick ranges" className="flex rounded-lg border border-ink-500/20 bg-ink-900/40 p-0.5">
         {PRESETS.map(({ label, days }) => {
           const active = isActive(days);
           return (
@@ -66,7 +66,7 @@ export function DateRangeFilter({ value, onChange, minDate, maxDate }: DateRange
               onClick={() => onChange(presetRange(days))}
               className={cn(
                 "h-7 rounded-md px-2.5 text-xs font-medium transition-colors",
-                active ? "bg-accent/15 text-cyan-200" : "text-slate-400 hover:text-slate-100",
+                active ? "bg-accent/15 text-signal-200" : "text-ink-400 hover:text-ink-100",
               )}
             >
               {label}
@@ -84,11 +84,11 @@ export function DateRangeFilter({ value, onChange, minDate, maxDate }: DateRange
       >
         <div
           className={cn(
-            "flex h-8 items-center gap-1.5 rounded-lg border bg-slate-900/40 px-2.5",
-            invalid ? "border-risk-critical/60" : "border-slate-500/20",
+            "flex h-8 items-center gap-1.5 rounded-lg border bg-ink-900/40 px-2.5",
+            invalid ? "border-risk-critical/60" : "border-ink-500/20",
           )}
         >
-          <CalendarRange className="size-3.5 text-slate-500" aria-hidden />
+          <CalendarRange className="size-3.5 text-ink-500" aria-hidden />
           <label className="sr-only" htmlFor="range-start">
             Start date
           </label>
@@ -100,9 +100,9 @@ export function DateRangeFilter({ value, onChange, minDate, maxDate }: DateRange
             max={maxDate}
             required
             onChange={(event) => setStart(event.target.value || minDate)}
-            className="tabular bg-transparent text-xs text-slate-200 focus:outline-none"
+            className="tabular bg-transparent text-xs text-ink-200 focus:outline-none"
           />
-          <span className="text-xs text-slate-500" aria-hidden>
+          <span className="text-xs text-ink-500" aria-hidden>
             →
           </span>
           <label className="sr-only" htmlFor="range-end">
@@ -116,7 +116,7 @@ export function DateRangeFilter({ value, onChange, minDate, maxDate }: DateRange
             max={maxDate}
             required
             onChange={(event) => setEnd(event.target.value || maxDate)}
-            className="tabular bg-transparent text-xs text-slate-200 focus:outline-none"
+            className="tabular bg-transparent text-xs text-ink-200 focus:outline-none"
           />
         </div>
         {dirty && (
@@ -125,7 +125,7 @@ export function DateRangeFilter({ value, onChange, minDate, maxDate }: DateRange
           </Button>
         )}
         {invalid && (
-          <span role="alert" className="text-xs text-red-300">
+          <span role="alert" className="text-xs text-elevated">
             Start date must be before the end date.
           </span>
         )}

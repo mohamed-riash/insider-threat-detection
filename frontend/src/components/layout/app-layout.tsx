@@ -1,70 +1,107 @@
 import { useEffect, useState } from "react";
-import { Outlet, useLocation } from "react-router";
-import { Sidebar } from "@/components/layout/sidebar";
-import { Topbar } from "@/components/layout/topbar";
+import { Outlet, useLocation, useParams } from "react-router";
+import { useHealth } from "@/api/queries";
+import { CommandPalette } from "@/components/layout/command-palette";
+import { Masthead } from "@/components/layout/masthead";
+import { findNavItem } from "@/components/layout/navigation";
+import { formatDay } from "@/lib/format";
 
-const COLLAPSED_KEY = "itd.sidebar-collapsed";
+const APP_VERSION = "0.2.0";
 
-function readCollapsed() {
-  try {
-    return localStorage.getItem(COLLAPSED_KEY) === "1";
-  } catch {
-    return false;
-  }
+function isTyping(target: EventTarget | null) {
+  return target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
 }
 
 export function AppLayout() {
-  const [collapsed, setCollapsed] = useState(readCollapsed);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
   const { pathname } = useLocation();
 
   useEffect(() => {
-    try {
-      localStorage.setItem(COLLAPSED_KEY, collapsed ? "1" : "0");
-    } catch {
-      // Storage can be unavailable (private mode); the toggle still works for this session.
-    }
-  }, [collapsed]);
-
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    if (!mobileOpen) return;
     function handleKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setMobileOpen(false);
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setCommandOpen((open) => !open);
+      } else if (event.key === "/" && !isTyping(event.target)) {
+        event.preventDefault();
+        setCommandOpen(true);
+      }
     }
     document.addEventListener("keydown", handleKey);
     return () => document.removeEventListener("keydown", handleKey);
-  }, [mobileOpen]);
+  }, []);
+
+  useEffect(() => {
+    setCommandOpen(false);
+    window.scrollTo({ top: 0 });
+  }, [pathname]);
 
   return (
-    <div className="relative flex min-h-dvh">
-      <AmbientBackground />
-      <Sidebar
-        collapsed={collapsed}
-        onToggleCollapsed={() => setCollapsed((value) => !value)}
-        mobileOpen={mobileOpen}
-        onCloseMobile={() => setMobileOpen(false)}
-      />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <Topbar onOpenMenu={() => setMobileOpen(true)} menuOpen={mobileOpen} />
-        <main id="main" className="flex-1 px-4 py-6 sm:px-6 lg:px-8 print:p-0">
+    <div className="flex min-h-dvh flex-col">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-sm focus:bg-accent focus:px-3 focus:py-2 focus:text-sm focus:text-ink-950"
+      >
+        Skip to content
+      </a>
+      <Masthead onOpenCommand={() => setCommandOpen(true)} />
+      <main id="main" className="mx-auto w-full max-w-375 flex-1 px-4 pt-8 pb-16 sm:px-6 lg:px-8 print:p-0">
+        <PageHeader />
+        <div key={pathname} className="animate-rise">
           <Outlet />
-        </main>
-      </div>
+        </div>
+      </main>
+      <Colophon />
+      <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} />
     </div>
   );
 }
 
-function AmbientBackground() {
+function PageHeader() {
+  const { pathname } = useLocation();
+  const { userId } = useParams();
+  const item = findNavItem(pathname);
+  // The overview opens with its own headline.
+  if (!item || item.path === "/dashboard") return null;
+
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden print:hidden">
-      <div className="absolute -top-40 -left-32 size-136 rounded-full bg-cyan-500/10 blur-[120px]" />
-      <div className="absolute top-1/3 -right-40 size-120 rounded-full bg-indigo-500/10 blur-[130px]" />
-      <div className="absolute -bottom-48 left-1/3 size-112 rounded-full bg-sky-600/7 blur-[120px]" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,transparent_0%,var(--color-canvas)_75%)]" />
-    </div>
+    <header className="mb-8 grid gap-x-10 gap-y-3 border-b border-ink-100/10 pb-7 md:grid-cols-[auto_1fr] md:items-end print:hidden">
+      <div className="flex items-end gap-4">
+        <span className="pb-1.5 font-mono text-[11px] text-accent tabular">§{item.number}</span>
+        <h1 className="font-display text-[42px] leading-[0.95] tracking-[-0.01em] text-ink-50 sm:text-[56px]">
+          {userId ? (
+            <>
+              Case <span className="font-mono text-[0.6em] tracking-normal text-accent">{userId.toUpperCase()}</span>
+            </>
+          ) : (
+            item.label
+          )}
+        </h1>
+      </div>
+      <p className="max-w-xl text-sm leading-relaxed text-ink-400 md:justify-self-end md:text-right">{item.description}</p>
+    </header>
+  );
+}
+
+function Colophon() {
+  const health = useHealth();
+  return (
+    <footer className="border-t border-ink-100/10 print:hidden">
+      <div className="kicker mx-auto flex max-w-375 flex-wrap items-center gap-x-6 gap-y-2 px-4 py-6 text-ink-600 sm:px-6 lg:px-8">
+        <span className="text-ink-400">Insider Threat Desk</span>
+        <span>CERT insider threat dataset r4.2</span>
+        {health.data && (
+          <span>
+            Data {formatDay(health.data.dataset_start_date)} — {formatDay(health.data.dataset_end_date)}
+          </span>
+        )}
+        <span className="sm:ml-auto">
+          UI {APP_VERSION}
+          {health.data && ` · API ${health.data.version}`}
+        </span>
+        <span>
+          Press <kbd className="font-mono text-ink-400">/</kbd> to search
+        </span>
+      </div>
+    </footer>
   );
 }

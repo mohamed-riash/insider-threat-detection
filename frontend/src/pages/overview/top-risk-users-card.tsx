@@ -22,7 +22,7 @@ export function TopRiskUsersCard({ users }: TopRiskUsersCardProps) {
         action={
           <Link
             to={withSharedParams("/risk", search)}
-            className="text-xs font-medium text-cyan-300 hover:text-cyan-200"
+            className="text-xs font-medium text-signal-300 hover:text-signal-200"
           >
             View all
           </Link>
@@ -32,7 +32,7 @@ export function TopRiskUsersCard({ users }: TopRiskUsersCardProps) {
         <div className="overflow-x-auto">
           <table className="w-full min-w-180 text-sm">
             <thead>
-              <tr className="border-b border-slate-500/10 text-xs text-slate-400">
+              <tr className="border-b border-ink-500/10 text-xs text-ink-400">
                 <th scope="col" className="py-2.5 pr-2 pl-5 text-left font-medium">#</th>
                 <th scope="col" className="px-3 py-2.5 text-left font-medium">User ID</th>
                 <th scope="col" className="px-3 py-2.5 text-left font-medium">Risk score</th>
@@ -43,21 +43,21 @@ export function TopRiskUsersCard({ users }: TopRiskUsersCardProps) {
                 <th scope="col" className="py-2.5 pr-5 pl-3 text-right font-medium whitespace-nowrap">Last assessment</th>
               </tr>
             </thead>
-            <tbody className="tabular divide-y divide-slate-500/10">
+            <tbody className="tabular divide-y divide-ink-500/10">
               {users.map((user, index) => (
-                <tr key={user.user_id} className="transition-colors hover:bg-slate-700/20">
-                  <td className="py-2.5 pr-2 pl-5 text-slate-500">{index + 1}</td>
+                <tr key={user.user_id} className="transition-colors hover:bg-ink-700/20">
+                  <td className="py-2.5 pr-2 pl-5 text-ink-500">{index + 1}</td>
                   <td className="px-3 py-2.5 whitespace-nowrap">
                     <Link
                       to={withSharedParams(`/users/${user.user_id}`, search)}
-                      className="font-mono text-slate-100 hover:text-cyan-300"
+                      className="font-mono text-ink-100 hover:text-signal-300"
                     >
                       {user.user_id}
                     </Link>
                     {user.score_source === "historical" && (
                       <span
                         title="No activity in the last 30 days, so this is the historical score"
-                        className="ml-2 inline-flex translate-y-0.5 text-slate-500"
+                        className="ml-2 inline-flex translate-y-0.5 text-ink-500"
                       >
                         <History className="size-3.5" aria-label="Historical score" />
                       </span>
@@ -65,8 +65,8 @@ export function TopRiskUsersCard({ users }: TopRiskUsersCardProps) {
                   </td>
                   <td className="px-3 py-2.5">
                     <div className="flex items-center gap-2.5">
-                      <span className="w-9 font-semibold text-slate-100">{formatScore(user.risk_score)}</span>
-                      <div className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-700/40">
+                      <span className="w-9 font-semibold text-ink-100">{formatScore(user.risk_score)}</span>
+                      <div className="h-1.5 w-20 overflow-hidden rounded-full bg-ink-700/40">
                         <div
                           className={`h-full rounded-full ${riskStyles[user.risk_level].bar}`}
                           style={{ width: `${Math.min(user.risk_score, 100)}%` }}
@@ -77,10 +77,10 @@ export function TopRiskUsersCard({ users }: TopRiskUsersCardProps) {
                   <td className="px-3 py-2.5">
                     <RiskBadge level={user.risk_level} />
                   </td>
-                  <td className="px-3 py-2.5 text-right text-slate-300">{formatInteger(user.anomaly_days)}</td>
-                  <td className="px-3 py-2.5 text-right text-slate-300">{formatInteger(user.critical_risk_days)}</td>
-                  <td className="px-3 py-2.5 text-right text-slate-300">{user.cluster_id}</td>
-                  <td className="py-2.5 pr-5 pl-3 text-right whitespace-nowrap text-slate-400">{formatDay(user.last_assessment)}</td>
+                  <td className="px-3 py-2.5 text-right text-ink-300">{formatInteger(user.anomaly_days)}</td>
+                  <td className="px-3 py-2.5 text-right text-ink-300">{formatInteger(user.critical_risk_days)}</td>
+                  <td className="px-3 py-2.5 text-right text-ink-300">{user.cluster_id}</td>
+                  <td className="py-2.5 pr-5 pl-3 text-right whitespace-nowrap text-ink-400">{formatDay(user.last_assessment)}</td>
                 </tr>
               ))}
             </tbody>

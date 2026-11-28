@@ -35,15 +35,15 @@ export function LevelBreakdown({ items, unit }: LevelBreakdownProps) {
           const { icon: Icon, bar, color } = riskStyles[item.risk_level];
           return (
             <li key={item.risk_level} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5">
-              <span className="flex items-center gap-2 text-sm text-slate-200">
+              <span className="flex items-center gap-2 text-sm text-ink-200">
                 <Icon className="size-4" style={{ color }} aria-hidden />
                 {item.risk_level}
               </span>
-              <span className="tabular text-sm text-slate-300">
-                <span className="font-semibold text-slate-100">{formatInteger(item.count)}</span>
-                <span className="ml-2 inline-block w-14 text-right text-slate-500">{formatPercent(item.percentage)}</span>
+              <span className="tabular text-sm text-ink-300">
+                <span className="font-semibold text-ink-100">{formatInteger(item.count)}</span>
+                <span className="ml-2 inline-block w-14 text-right text-ink-500">{formatPercent(item.percentage)}</span>
               </span>
-              <div className="col-span-2 h-1 overflow-hidden rounded-full bg-slate-700/40">
+              <div className="col-span-2 h-1 overflow-hidden rounded-full bg-ink-700/40">
                 <div
                   className={`h-full rounded-full ${bar}`}
                   style={{ width: `${Math.max(item.percentage, item.count > 0 ? 0.6 : 0)}%` }}
@@ -59,7 +59,7 @@ export function LevelBreakdown({ items, unit }: LevelBreakdownProps) {
 
 export function ThresholdNote({ subject = "daily score" }: { subject?: string }) {
   return (
-    <p className="mt-6 border-t border-slate-500/10 pt-4 text-xs leading-relaxed text-slate-500">
+    <p className="mt-6 border-t border-ink-500/10 pt-4 text-xs leading-relaxed text-ink-500">
       Levels follow the Risk Engine thresholds on the 0–100 {subject}: Low &lt; 25, Moderate 25–50, High 50–75,
       Critical ≥ 75.
     </p>

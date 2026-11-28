@@ -20,7 +20,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { formatCompact, formatInteger, formatPercent } from "@/lib/format";
 import type { ClusteringEvaluation, ClustersResponse, ClusterSummary } from "@/types/api";
 
-const LINE_COLOR = "#22d3ee";
+const LINE_COLOR = "#ebe6db";
 
 export function EvaluationCard({ evaluation }: { evaluation: ClusteringEvaluation }) {
   const selected = evaluation.selected_k;
@@ -48,8 +48,8 @@ export function EvaluationCard({ evaluation }: { evaluation: ClusteringEvaluatio
       <CardContent className="grid gap-6 md:grid-cols-2">
         {charts.map((chart) => (
           <div key={chart.key}>
-            <p className="text-sm font-medium text-slate-200">{chart.title}</p>
-            <p className="text-xs text-slate-500">{chart.caption}</p>
+            <p className="text-sm font-medium text-ink-200">{chart.title}</p>
+            <p className="text-xs text-ink-500">{chart.caption}</p>
             <div className="mt-3 h-56" role="img" aria-label={`${chart.title} for K from 2 to 12`}>
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={evaluation.scores} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
@@ -65,19 +65,19 @@ export function EvaluationCard({ evaluation }: { evaluation: ClusteringEvaluatio
                   />
                   <ReferenceLine
                     x={selected}
-                    stroke="rgb(226 232 240 / 0.5)"
+                    stroke="rgb(235 230 219 / 0.5)"
                     strokeDasharray="4 4"
-                    label={{ value: `K = ${selected}`, position: "insideTopRight", fill: "#94a3b8", fontSize: 10 }}
+                    label={{ value: `K = ${selected}`, position: "insideTopRight", fill: "#958e80", fontSize: 10 }}
                   />
                   <Tooltip
-                    cursor={{ stroke: "rgb(148 163 184 / 0.45)" }}
+                    cursor={{ stroke: "rgb(235 230 219 / 0.45)" }}
                     content={({ active, payload }) => {
                       const row = payload?.[0]?.payload as ClusteringEvaluation["scores"][number] | undefined;
                       if (!active || !row) return null;
                       return (
-                        <div className="glass glass-strong rounded-lg px-3 py-2 text-xs">
-                          <p className="text-slate-400">K = {row.k}</p>
-                          <p className="tabular mt-1 text-sm font-semibold text-slate-50">{chart.format(row[chart.key])}</p>
+                        <div className="panel panel-solid rounded-lg px-3 py-2 text-xs">
+                          <p className="text-ink-400">K = {row.k}</p>
+                          <p className="tabular mt-1 text-sm font-semibold text-ink-50">{chart.format(row[chart.key])}</p>
                         </div>
                       );
                     }}
@@ -88,7 +88,7 @@ export function EvaluationCard({ evaluation }: { evaluation: ClusteringEvaluatio
                     stroke={LINE_COLOR}
                     strokeWidth={2}
                     dot={{ r: 3, fill: LINE_COLOR, strokeWidth: 0 }}
-                    activeDot={{ r: 5, stroke: "#111827", strokeWidth: 2 }}
+                    activeDot={{ r: 5, stroke: "#0c0b0a", strokeWidth: 2 }}
                     isAnimationActive={false}
                   />
                 </LineChart>
@@ -138,17 +138,17 @@ export function PcaCard({ pca, selected }: PcaCardProps) {
   const layout = useMemo<Partial<Layout>>(
     () => ({
       showlegend: true,
-      legend: { orientation: "h", y: -0.18, font: { color: "#cbd5e1", size: 11 } },
+      legend: { orientation: "h", y: -0.18, font: { color: "#d6d0c3", size: 11 } },
       margin: { l: 48, r: 12, t: 8, b: 64 },
       xaxis: {
         title: { text: `PC1 (${formatPercent(pca.explained_variance[0] * 100)} of variance)` },
-        gridcolor: "rgba(148,163,184,0.1)",
-        zerolinecolor: "rgba(148,163,184,0.25)",
+        gridcolor: "rgba(235,230,219,0.1)",
+        zerolinecolor: "rgba(235,230,219,0.25)",
       },
       yaxis: {
         title: { text: `PC2 (${formatPercent(pca.explained_variance[1] * 100)})` },
-        gridcolor: "rgba(148,163,184,0.1)",
-        zerolinecolor: "rgba(148,163,184,0.25)",
+        gridcolor: "rgba(235,230,219,0.1)",
+        zerolinecolor: "rgba(235,230,219,0.25)",
       },
     }),
     [pca],
@@ -201,10 +201,10 @@ export function ClusterSizeCard({ clusters, selected, onSelect }: { clusters: Cl
                   const row = payload?.[0]?.payload as ClusterSummary | undefined;
                   if (!active || !row) return null;
                   return (
-                    <div className="glass glass-strong rounded-lg px-3 py-2 text-xs">
-                      <p className="text-slate-400">Cluster {row.cluster_id}</p>
-                      <p className="tabular mt-1 text-sm font-semibold text-slate-50">{formatPercent(row.share_percent)}</p>
-                      <p className="tabular text-slate-500">
+                    <div className="panel panel-solid rounded-lg px-3 py-2 text-xs">
+                      <p className="text-ink-400">Cluster {row.cluster_id}</p>
+                      <p className="tabular mt-1 text-sm font-semibold text-ink-50">{formatPercent(row.share_percent)}</p>
+                      <p className="tabular text-ink-500">
                         {formatInteger(row.user_days)} user-days · {formatInteger(row.users)} users
                       </p>
                     </div>
@@ -219,7 +219,7 @@ export function ClusterSizeCard({ clusters, selected, onSelect }: { clusters: Cl
                 className="cursor-pointer"
                 label={{
                   position: "right",
-                  fill: "#cbd5e1",
+                  fill: "#d6d0c3",
                   fontSize: 11,
                   formatter: (value: unknown) => formatPercent(Number(value)),
                 }}
@@ -253,15 +253,15 @@ export function FeatureHeatmapCard({ data, onSelect }: { data: ClustersResponse;
         customdata: data.profiles.map((profile) => profile.means.map(() => profile.cluster_id)),
         text: data.profiles.map((profile) => profile.means.map((mean) => formatCompact(mean))),
         texttemplate: "%{z:.1f}",
-        textfont: { size: 10, color: "#e2e8f0" },
+        textfont: { size: 10, color: "#ebe6db" },
         hovertemplate: "<b>%{y}</b><br>%{x}<br>Average %{text} per day<br>z-score %{z:.2f}<extra></extra>",
         zmid: 0,
         colorscale: [
-          [0, "#1757ac"],
-          [0.5, "#334155"],
+          [0, "#338ced"],
+          [0.5, "#2b2925"],
           [1, "#e76624"],
         ],
-        colorbar: { thickness: 10, outlinewidth: 0, tickfont: { color: "#94a3b8" }, title: { text: "z", side: "top" } },
+        colorbar: { thickness: 10, outlinewidth: 0, tickfont: { color: "#958e80" }, title: { text: "z", side: "top" } },
         xgap: 2,
         ygap: 2,
       },

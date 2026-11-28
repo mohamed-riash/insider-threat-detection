@@ -17,15 +17,15 @@ function loadPlotly() {
 export const plotlyBaseLayout: Partial<Layout> = {
   paper_bgcolor: "rgba(0,0,0,0)",
   plot_bgcolor: "rgba(0,0,0,0)",
-  font: { family: "Inter Variable, ui-sans-serif, system-ui, sans-serif", color: "#94a3b8", size: 11 },
+  font: { family: "Geist Variable, ui-sans-serif, system-ui, sans-serif", color: "#958e80", size: 11 },
   margin: { l: 48, r: 12, t: 8, b: 40 },
   hoverlabel: {
-    bgcolor: "#111827",
-    bordercolor: "rgba(148,163,184,0.25)",
-    font: { family: "Inter Variable, ui-sans-serif, system-ui, sans-serif", color: "#e2e8f0", size: 12 },
+    bgcolor: "#0c0b0a",
+    bordercolor: "rgba(235,230,219,0.25)",
+    font: { family: "Geist Variable, ui-sans-serif, system-ui, sans-serif", color: "#ebe6db", size: 12 },
   },
-  xaxis: { gridcolor: "rgba(148,163,184,0.1)", zerolinecolor: "rgba(148,163,184,0.25)", linecolor: "rgba(0,0,0,0)" },
-  yaxis: { gridcolor: "rgba(148,163,184,0.1)", zerolinecolor: "rgba(148,163,184,0.25)", linecolor: "rgba(0,0,0,0)" },
+  xaxis: { gridcolor: "rgba(235,230,219,0.1)", zerolinecolor: "rgba(235,230,219,0.25)", linecolor: "rgba(0,0,0,0)" },
+  yaxis: { gridcolor: "rgba(235,230,219,0.1)", zerolinecolor: "rgba(235,230,219,0.25)", linecolor: "rgba(0,0,0,0)" },
 };
 
 const baseConfig: Partial<Config> = {
@@ -92,7 +92,7 @@ export function PlotlyChart({ data, layout, config, height, label, onPointClick 
   return (
     <div className="relative" style={{ height }} role="img" aria-label={label}>
       {!ready && !failed && <Skeleton className="absolute inset-0" />}
-      {failed && <p className="absolute inset-0 grid place-items-center text-sm text-slate-400">The chart library failed to load.</p>}
+      {failed && <p className="absolute inset-0 grid place-items-center text-sm text-ink-400">The chart library failed to load.</p>}
       <div ref={ref} className="h-full w-full" />
     </div>
   );

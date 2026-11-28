@@ -160,9 +160,9 @@ function ScoreHistogramCard({ data }: { data: AnomalySummaryResponse }) {
               {boundary !== null && (
                 <ReferenceLine
                   x={boundary}
-                  stroke="rgb(226 232 240 / 0.55)"
+                  stroke="rgb(235 230 219 / 0.55)"
                   strokeDasharray="4 4"
-                  label={{ value: "decision boundary", position: "insideTopRight", fill: "#94a3b8", fontSize: 10 }}
+                  label={{ value: "decision boundary", position: "insideTopRight", fill: "#958e80", fontSize: 10 }}
                 />
               )}
               <Tooltip
@@ -171,8 +171,8 @@ function ScoreHistogramCard({ data }: { data: AnomalySummaryResponse }) {
                   const row = payload?.[0]?.payload as (typeof rows)[number] | undefined;
                   if (!active || !row) return null;
                   return (
-                    <div className="glass glass-strong rounded-lg px-3 py-2 text-xs">
-                      <p className="tabular text-slate-400">
+                    <div className="panel panel-solid rounded-lg px-3 py-2 text-xs">
+                      <p className="tabular text-ink-400">
                         Score {row.bin_start.toFixed(3)} to {row.bin_end.toFixed(3)}
                       </p>
                       <TooltipRow color={ANOMALY_COLOR} value={formatInteger(row.anomaly)} label="anomaly days" />
@@ -186,7 +186,7 @@ function ScoreHistogramCard({ data }: { data: AnomalySummaryResponse }) {
                 height={28}
                 iconType="square"
                 iconSize={10}
-                formatter={(value) => <span className="text-xs text-slate-400">{value}</span>}
+                formatter={(value) => <span className="text-xs text-ink-400">{value}</span>}
               />
               <Bar dataKey="normal_bar" name="Normal" fill={NEUTRAL_BAR} radius={[2, 2, 0, 0]} isAnimationActive={false} />
               <Bar dataKey="anomaly_bar" name="Anomaly" fill={ANOMALY_COLOR} radius={[2, 2, 0, 0]} isAnimationActive={false} />
@@ -202,8 +202,8 @@ function TooltipRow({ color, value, label }: { color: string; value: string; lab
   return (
     <p className="mt-1 flex items-center gap-2">
       <span className="h-0.5 w-3 rounded-full" style={{ backgroundColor: color }} aria-hidden />
-      <span className="tabular text-sm font-semibold text-slate-50">{value}</span>
-      <span className="text-slate-400">{label}</span>
+      <span className="tabular text-sm font-semibold text-ink-50">{value}</span>
+      <span className="text-ink-400">{label}</span>
     </p>
   );
 }
@@ -220,25 +220,25 @@ function AnomalyVsRiskCard({ rows, total }: { rows: AnomalySummaryResponse["by_r
             const { icon: Icon, color, bar } = riskStyles[row.risk_level];
             return (
               <li key={row.risk_level} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5">
-                <span className="flex items-center gap-2 text-sm text-slate-200">
+                <span className="flex items-center gap-2 text-sm text-ink-200">
                   <Icon className="size-4" style={{ color }} aria-hidden />
                   {row.risk_level}
                 </span>
                 <span className="tabular text-sm">
-                  <span className="font-semibold text-slate-100">{formatInteger(row.anomaly)}</span>
-                  <span className="ml-2 inline-block w-14 text-right text-slate-500">{formatPercent(share)}</span>
+                  <span className="font-semibold text-ink-100">{formatInteger(row.anomaly)}</span>
+                  <span className="ml-2 inline-block w-14 text-right text-ink-500">{formatPercent(share)}</span>
                 </span>
-                <div className="col-span-2 h-1 overflow-hidden rounded-full bg-slate-700/40">
+                <div className="col-span-2 h-1 overflow-hidden rounded-full bg-ink-700/40">
                   <div className={`h-full rounded-full ${bar}`} style={{ width: `${share}%` }} />
                 </div>
-                <span className="col-span-2 text-xs text-slate-500">
+                <span className="col-span-2 text-xs text-ink-500">
                   {levelDays ? `${formatPercent((row.anomaly / levelDays) * 100)} of all ${row.risk_level} days are anomalies` : `No ${row.risk_level} days`}
                 </span>
               </li>
             );
           })}
         </ul>
-        <p className="mt-5 border-t border-slate-500/10 pt-4 text-xs leading-relaxed text-slate-500">
+        <p className="mt-5 border-t border-ink-500/10 pt-4 text-xs leading-relaxed text-ink-500">
           Anomaly severity is 40% of the daily risk score. An unusual day without behavioural deviation or a risky
           association pattern can stay at Moderate.
         </p>
@@ -272,10 +272,10 @@ function ClusterRateCard({ rows }: { rows: AnomalySummaryResponse["by_cluster"] 
                   const row = payload?.[0]?.payload as AnomalySummaryResponse["by_cluster"][number] | undefined;
                   if (!active || !row) return null;
                   return (
-                    <div className="glass glass-strong rounded-lg px-3 py-2 text-xs">
-                      <p className="text-slate-400">Cluster {row.cluster_id}</p>
+                    <div className="panel panel-solid rounded-lg px-3 py-2 text-xs">
+                      <p className="text-ink-400">Cluster {row.cluster_id}</p>
                       <TooltipRow color={ANOMALY_COLOR} value={formatPercent(row.anomaly_rate_percent)} label="anomaly rate" />
-                      <p className="tabular mt-0.5 text-slate-500">
+                      <p className="tabular mt-0.5 text-ink-500">
                         {formatInteger(row.anomaly_days)} of {formatInteger(row.user_days)} days
                       </p>
                     </div>
@@ -300,7 +300,7 @@ function TopAnomalousUsersCard({ users }: { users: AnomalySummaryResponse["top_u
         <div className="overflow-x-auto">
           <table className="w-full min-w-180 text-sm">
             <thead>
-              <tr className="border-b border-slate-500/10 text-xs text-slate-400">
+              <tr className="border-b border-ink-500/10 text-xs text-ink-400">
                 <th scope="col" className="py-2.5 pr-3 pl-5 text-left font-medium">User ID</th>
                 <th scope="col" className="px-3 py-2.5 text-right font-medium">Anomaly days</th>
                 <th scope="col" className="px-3 py-2.5 text-right font-medium">Observed days</th>
@@ -309,29 +309,29 @@ function TopAnomalousUsersCard({ users }: { users: AnomalySummaryResponse["top_u
                 <th scope="col" className="py-2.5 pr-5 pl-3 text-left font-medium">User risk</th>
               </tr>
             </thead>
-            <tbody className="tabular divide-y divide-slate-500/10">
+            <tbody className="tabular divide-y divide-ink-500/10">
               {users.map((user) => (
-                <tr key={user.user_id} className="hover:bg-slate-700/20">
+                <tr key={user.user_id} className="hover:bg-ink-700/20">
                   <td className="py-2.5 pr-3 pl-5">
-                    <Link to={withSharedParams(`/users/${user.user_id}`, search)} className="font-mono text-slate-100 hover:text-cyan-300">
+                    <Link to={withSharedParams(`/users/${user.user_id}`, search)} className="font-mono text-ink-100 hover:text-signal-300">
                       {user.user_id}
                     </Link>
                   </td>
-                  <td className="px-3 py-2.5 text-right font-semibold text-slate-100">{formatInteger(user.anomaly_days)}</td>
-                  <td className="px-3 py-2.5 text-right text-slate-400">{formatInteger(user.observed_days)}</td>
+                  <td className="px-3 py-2.5 text-right font-semibold text-ink-100">{formatInteger(user.anomaly_days)}</td>
+                  <td className="px-3 py-2.5 text-right text-ink-400">{formatInteger(user.observed_days)}</td>
                   <td className="px-3 py-2.5">
                     <span className="flex items-center gap-2">
-                      <span className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-700/40">
+                      <span className="h-1.5 w-24 overflow-hidden rounded-full bg-ink-700/40">
                         <span className="block h-full rounded-full" style={{ width: `${user.anomaly_rate_percent}%`, backgroundColor: ANOMALY_COLOR }} />
                       </span>
-                      <span className="text-xs text-slate-400">{formatPercent(user.anomaly_rate_percent)}</span>
+                      <span className="text-xs text-ink-400">{formatPercent(user.anomaly_rate_percent)}</span>
                     </span>
                   </td>
-                  <td className="px-3 py-2.5 text-right text-slate-300">{user.lowest_score.toFixed(3)}</td>
+                  <td className="px-3 py-2.5 text-right text-ink-300">{user.lowest_score.toFixed(3)}</td>
                   <td className="py-2.5 pr-5 pl-3">
                     <span className="inline-flex items-center gap-2">
                       <RiskBadge level={user.risk_level} />
-                      <span className="text-xs text-slate-400">{formatScore(user.risk_score)}</span>
+                      <span className="text-xs text-ink-400">{formatScore(user.risk_score)}</span>
                     </span>
                   </td>
                 </tr>
@@ -370,7 +370,7 @@ function AnomalyTable() {
       column.accessor("user_id", {
         header: "User ID",
         meta: { sortKey: "user_id" },
-        cell: (info) => <span className="font-mono text-slate-100">{info.getValue()}</span>,
+        cell: (info) => <span className="font-mono text-ink-100">{info.getValue()}</span>,
       }),
       column.accessor("date", {
         header: "Date",
@@ -380,7 +380,7 @@ function AnomalyTable() {
       column.accessor("anomaly_score", {
         header: "Anomaly score",
         meta: { sortKey: "anomaly_score", align: "right" },
-        cell: (info) => <span className="text-violet-200">{info.getValue().toFixed(4)}</span>,
+        cell: (info) => <span className="text-signal-200">{info.getValue().toFixed(4)}</span>,
       }),
       column.accessor("severity", {
         header: "Severity",
@@ -390,13 +390,13 @@ function AnomalyTable() {
       column.accessor("risk_score", {
         header: "Risk score",
         meta: { sortKey: "risk_score", align: "right" },
-        cell: (info) => <span className="font-semibold text-slate-100">{formatScore(info.getValue())}</span>,
+        cell: (info) => <span className="font-semibold text-ink-100">{formatScore(info.getValue())}</span>,
       }),
       column.accessor("risk_level", { header: "Risk level", cell: (info) => <RiskBadge level={info.getValue()} /> }),
       column.accessor("cluster_id", { header: "Cluster", meta: { align: "right" }, cell: (info) => info.getValue() }),
       column.accessor("top_pattern", {
         header: "Pattern",
-        meta: { className: "max-w-64 truncate text-slate-400" },
+        meta: { className: "max-w-64 truncate text-ink-400" },
         cell: (info) => <span title={info.getValue() ?? undefined}>{info.getValue() ?? "—"}</span>,
       }),
     ],
@@ -432,7 +432,7 @@ function AnomalyTable() {
           placeholder="All"
           options={CLUSTERS.map((id) => ({ value: id, label: `Cluster ${id}` }))}
         />
-        <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
+        <span className="inline-flex items-center gap-1.5 text-xs text-ink-500">
           <ShieldQuestion className="size-3.5" aria-hidden />
           Click a row to open the user
         </span>

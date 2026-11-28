@@ -204,3 +204,12 @@ def test_report_and_export(client, users):
         response = client.get("/api/v1/reports/export", params={"dataset": dataset, "start_date": "2011-05-01"})
         assert response.status_code == 200, dataset
     assert client.get("/api/v1/reports/export", params={"dataset": "secrets"}).status_code == 422
+
+
+def test_radar(client, users):
+    body = get(client, "/api/v1/risk/radar")
+    assert len(body["items"]) == len(users)
+    by_id = {item["user_id"]: item for item in body["items"]}
+    top = users.sort_values("user_risk_score").iloc[-1]
+    assert by_id[top["user"]]["risk_score"] == pytest.approx(top["user_risk_score"])
+    assert by_id[top["user"]]["risk_level"] == top["user_risk_level"]

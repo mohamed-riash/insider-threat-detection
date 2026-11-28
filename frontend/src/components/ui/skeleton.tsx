@@ -2,5 +2,5 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 export function Skeleton({ className, ...props }: ComponentProps<"div">) {
-  return <div aria-hidden className={cn("animate-pulse rounded-md bg-slate-700/40", className)} {...props} />;
+  return <div aria-hidden className={cn("animate-pulse rounded-md bg-ink-700/40", className)} {...props} />;
 }

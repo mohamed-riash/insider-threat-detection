@@ -14,6 +14,7 @@ import type {
   HealthResponse,
   Itemset,
   OverviewResponse,
+  RadarUser,
   Paginated,
   ReportSummaryResponse,
   RiskSummaryResponse,
@@ -182,5 +183,13 @@ export function useReportSummary(range: DateRange) {
     queryKey: ["reports", "summary", range],
     queryFn: ({ signal }) => get<ReportSummaryResponse>("/reports/summary", range, signal),
     placeholderData: keepPreviousData,
+  });
+}
+
+export function useRadar() {
+  return useQuery({
+    queryKey: ["risk", "radar"],
+    queryFn: ({ signal }) => get<{ items: RadarUser[] }>("/risk/radar", undefined, signal),
+    staleTime: Infinity,
   });
 }

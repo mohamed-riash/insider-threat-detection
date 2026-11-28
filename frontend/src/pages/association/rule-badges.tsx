@@ -2,9 +2,9 @@ import { cn } from "@/lib/utils";
 import type { RuleStrength, RuleTheme } from "@/types/api";
 
 const strengthStyles: Record<RuleStrength, string> = {
-  Strong: "border-accent/40 bg-accent/10 text-cyan-200",
-  Moderate: "border-slate-400/30 bg-slate-500/10 text-slate-200",
-  Weak: "border-slate-500/25 text-slate-400",
+  Strong: "border-accent/40 bg-accent/10 text-signal-200",
+  Moderate: "border-ink-400/30 bg-ink-500/10 text-ink-200",
+  Weak: "border-ink-500/25 text-ink-400",
 };
 
 export function StrengthBadge({ strength }: { strength: RuleStrength }) {
@@ -20,7 +20,7 @@ export function StrengthBadge({ strength }: { strength: RuleStrength }) {
 
 export function ThemeBadge({ theme }: { theme: RuleTheme }) {
   return (
-    <span className="inline-flex rounded-full border border-slate-500/25 bg-slate-800/60 px-2 py-0.5 text-[11px] whitespace-nowrap text-slate-300">
+    <span className="inline-flex rounded-full border border-ink-500/25 bg-ink-800/60 px-2 py-0.5 text-[11px] whitespace-nowrap text-ink-300">
       {theme}
     </span>
   );

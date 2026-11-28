@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export function Card({ className, ...props }: ComponentProps<"section">) {
-  return <section className={cn("glass flex flex-col", className)} {...props} />;
+  return <section className={cn("panel flex flex-col", className)} {...props} />;
 }
 
 interface CardHeaderProps {
@@ -16,8 +16,8 @@ export function CardHeader({ title, description, action, className }: CardHeader
   return (
     <header className={cn("flex flex-wrap items-start justify-between gap-3 px-5 pt-5", className)}>
       <div className="min-w-0">
-        <h2 className="text-[15px] font-semibold text-slate-100">{title}</h2>
-        {description && <p className="mt-0.5 text-xs text-slate-400">{description}</p>}
+        <h2 className="font-display text-[22px] leading-tight text-ink-50">{title}</h2>
+        {description && <p className="mt-1 max-w-2xl text-xs leading-relaxed text-ink-400">{description}</p>}
       </div>
       {action}
     </header>

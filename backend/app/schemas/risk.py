@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 
-from app.schemas.common import LevelCount, Pagination, Period, TimelinePoint, UserRiskRow
+from app.schemas.common import LevelCount, Pagination, Period, RiskLevel, ScoreSource, TimelinePoint, UserRiskRow
 
 
 class RiskKpis(BaseModel):
@@ -40,3 +40,16 @@ class RiskDistributionResponse(BaseModel):
 class UserListResponse(BaseModel):
     items: list[UserRiskRow]
     pagination: Pagination
+
+
+class RadarUser(BaseModel):
+    user_id: str
+    risk_score: float
+    risk_level: RiskLevel
+    cluster_id: int
+    anomaly_days: int
+    score_source: ScoreSource
+
+
+class RadarResponse(BaseModel):
+    items: list[RadarUser]

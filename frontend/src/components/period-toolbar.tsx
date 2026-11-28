@@ -37,9 +37,9 @@ export function PeriodToolbar({ period, fetching, onRefresh, actions, note }: Pe
         )}
         <div className="flex flex-wrap items-center gap-3">
           {period && (
-            <p className="tabular text-xs text-slate-400">
+            <p className="tabular text-xs text-ink-400">
               {formatDay(period.start_date)} – {formatDay(period.end_date)}
-              <span className="text-slate-500"> · {formatInteger(daysBetween(period.start_date, period.end_date))} days</span>
+              <span className="text-ink-500"> · {formatInteger(daysBetween(period.start_date, period.end_date))} days</span>
             </p>
           )}
           {actions}
@@ -59,7 +59,7 @@ export function PeriodToolbar({ period, fetching, onRefresh, actions, note }: Pe
           )}
         </div>
       </div>
-      {note && <p className="text-xs text-slate-500">{note}</p>}
+      {note && <p className="text-xs text-ink-500">{note}</p>}
     </div>
   );
 }

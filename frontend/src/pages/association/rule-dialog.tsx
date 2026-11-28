@@ -40,24 +40,24 @@ export function RuleDialog({ ruleId, onClose }: { ruleId: string | null; onClose
         <div className="space-y-6">
           <RuleSummary rule={data.rule} />
           <section>
-            <h3 className="mb-1 text-sm font-semibold text-slate-100">Matching user-days</h3>
+            <h3 className="mb-1 text-sm font-semibold text-ink-100">Matching user-days</h3>
             {!data.evidence_available ? (
-              <p className="text-sm text-slate-400">
+              <p className="text-sm text-ink-400">
                 Only scoring patterns (rare, risk-only rules with lift ≥ 3) are matched against individual days. This rule
                 is not one of them, so no day-level evidence is recorded for it.
               </p>
             ) : data.matching_days === 0 ? (
-              <p className="text-sm text-slate-400">No day in the selected period had this as its strongest pattern.</p>
+              <p className="text-sm text-ink-400">No day in the selected period had this as its strongest pattern.</p>
             ) : (
               <>
-                <p className="tabular mb-3 text-xs text-slate-400">
+                <p className="tabular mb-3 text-xs text-ink-400">
                   Strongest match on {formatInteger(data.matching_days)} user-days across {formatInteger(data.matching_users)} users
                   {data.average_risk !== null && <> · average daily risk {formatScore(data.average_risk)}</>}
                 </p>
-                <div className="overflow-x-auto rounded-xl border border-slate-500/10">
+                <div className="overflow-x-auto rounded-xl border border-ink-500/10">
                   <table className="w-full min-w-140 text-sm">
                     <thead>
-                      <tr className="border-b border-slate-500/10 text-xs text-slate-400">
+                      <tr className="border-b border-ink-500/10 text-xs text-ink-400">
                         <th scope="col" className="px-4 py-2 text-left font-medium">User</th>
                         <th scope="col" className="px-4 py-2 text-left font-medium">Date</th>
                         <th scope="col" className="px-4 py-2 text-right font-medium">Risk</th>
@@ -66,21 +66,21 @@ export function RuleDialog({ ruleId, onClose }: { ruleId: string | null; onClose
                         <th scope="col" className="px-4 py-2 text-right font-medium">User flag rate</th>
                       </tr>
                     </thead>
-                    <tbody className="tabular divide-y divide-slate-500/10">
+                    <tbody className="tabular divide-y divide-ink-500/10">
                       {data.evidence.map((day) => (
                         <tr key={`${day.user_id}-${day.date}`}>
                           <td className="px-4 py-2">
-                            <Link to={withSharedParams(`/users/${day.user_id}`, search)} className="font-mono text-slate-100 hover:text-cyan-300">
+                            <Link to={withSharedParams(`/users/${day.user_id}`, search)} className="font-mono text-ink-100 hover:text-signal-300">
                               {day.user_id}
                             </Link>
                           </td>
-                          <td className="px-4 py-2 text-slate-300">{formatDay(day.date)}</td>
-                          <td className="px-4 py-2 text-right font-semibold text-slate-100">{formatScore(day.risk_score)}</td>
+                          <td className="px-4 py-2 text-ink-300">{formatDay(day.date)}</td>
+                          <td className="px-4 py-2 text-right font-semibold text-ink-100">{formatScore(day.risk_score)}</td>
                           <td className="px-4 py-2">
                             <RiskBadge level={day.risk_level} />
                           </td>
-                          <td className="px-4 py-2 text-right text-slate-300">{day.pattern_count}</td>
-                          <td className="px-4 py-2 text-right text-slate-400">{formatPercent(day.user_flag_rate * 100)}</td>
+                          <td className="px-4 py-2 text-right text-ink-300">{day.pattern_count}</td>
+                          <td className="px-4 py-2 text-right text-ink-400">{formatPercent(day.user_flag_rate * 100)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -112,7 +112,7 @@ function RuleSummary({ rule }: { rule: Rule }) {
 
   return (
     <section className="space-y-4">
-      <p className="flex flex-wrap items-center gap-2 font-mono text-base text-slate-50">
+      <p className="flex flex-wrap items-center gap-2 font-mono text-base text-ink-50">
         {rule.antecedent}
         <ArrowRight className="size-4 text-accent" aria-label="implies" />
         {rule.consequent}
@@ -121,7 +121,7 @@ function RuleSummary({ rule }: { rule: Rule }) {
         <ThemeBadge theme={rule.theme} />
         <StrengthBadge strength={rule.strength} />
         {flags.map((flag) => (
-          <span key={flag} className="rounded-full border border-slate-500/25 px-2 py-0.5 text-[11px] text-slate-400">
+          <span key={flag} className="rounded-full border border-ink-500/25 px-2 py-0.5 text-[11px] text-ink-400">
             {flag}
           </span>
         ))}
@@ -137,15 +137,15 @@ function RuleSummary({ rule }: { rule: Rule }) {
           ["Conviction", rule.conviction === null ? "∞" : rule.conviction.toFixed(2)],
           ["Items", String(rule.itemset_size)],
         ].map(([label, value]) => (
-          <div key={label} className="rounded-xl border border-slate-500/15 bg-slate-900/40 px-3.5 py-2.5">
-            <dt className="text-xs text-slate-500">{label}</dt>
-            <dd className="mt-0.5 font-semibold text-slate-100">{value}</dd>
+          <div key={label} className="rounded-xl border border-ink-500/15 bg-ink-900/40 px-3.5 py-2.5">
+            <dt className="text-xs text-ink-500">{label}</dt>
+            <dd className="mt-0.5 font-semibold text-ink-100">{value}</dd>
           </div>
         ))}
       </dl>
-      <p className="text-xs leading-relaxed text-slate-500">
-        On days with <span className="font-mono text-slate-400">{rule.antecedent}</span>, the day also has{" "}
-        <span className="font-mono text-slate-400">{rule.consequent}</span> {formatPercent(rule.confidence * 100)} of the time,{" "}
+      <p className="text-xs leading-relaxed text-ink-500">
+        On days with <span className="font-mono text-ink-400">{rule.antecedent}</span>, the day also has{" "}
+        <span className="font-mono text-ink-400">{rule.consequent}</span> {formatPercent(rule.confidence * 100)} of the time,{" "}
         {rule.lift.toFixed(1)}× more often than if the two were unrelated.
       </p>
     </section>

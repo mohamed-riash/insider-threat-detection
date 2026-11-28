@@ -30,26 +30,26 @@ export function HistoricalVsRecentCard({ profile }: { profile: UserProfile }) {
           <div key={row.label}>
             <div className="flex items-baseline justify-between gap-3">
               <div>
-                <p className="text-sm font-medium text-slate-200">{row.label}</p>
-                <p className="text-xs text-slate-500">{row.caption}</p>
+                <p className="text-sm font-medium text-ink-200">{row.label}</p>
+                <p className="text-xs text-ink-500">{row.caption}</p>
               </div>
-              <p className="tabular text-2xl font-semibold text-slate-50">{formatScore(row.score)}</p>
+              <p className="tabular text-2xl font-semibold text-ink-50">{formatScore(row.score)}</p>
             </div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-700/40">
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink-700/40">
               <div className="h-full rounded-full bg-accent" style={{ width: `${Math.min(row.score ?? 0, 100)}%` }} />
             </div>
-            <p className="tabular mt-1.5 text-xs text-slate-500">
+            <p className="tabular mt-1.5 text-xs text-ink-500">
               Average daily score {row.daily === null ? "—" : formatScore(row.daily)}
             </p>
           </div>
         ))}
-        <p className="border-t border-slate-500/10 pt-4 text-xs text-slate-400">
+        <p className="border-t border-ink-500/10 pt-4 text-xs text-ink-400">
           {delta === null ? (
             "No activity in the recent window, so the final score uses the historical value."
           ) : (
             <>
               Recent is{" "}
-              <span className={cn("tabular font-semibold", delta > 0 ? "text-orange-300" : "text-emerald-300")}>
+              <span className={cn("tabular font-semibold", delta > 0 ? "text-elevated" : "text-risk-low")}>
                 {delta > 0 ? "+" : ""}
                 {delta.toFixed(1)}
               </span>{" "}
@@ -84,34 +84,34 @@ export function ComponentContributionCard({ profile }: { profile: UserProfile })
         </div>
         <table className="mt-5 w-full text-sm">
           <thead>
-            <tr className="text-xs text-slate-500">
+            <tr className="text-xs text-ink-500">
               <th scope="col" className="pb-2 text-left font-medium">Component</th>
               <th scope="col" className="pb-2 text-right font-medium">Weight</th>
               <th scope="col" className="pb-2 text-right font-medium">Avg score</th>
               <th scope="col" className="pb-2 text-right font-medium">Contribution</th>
             </tr>
           </thead>
-          <tbody className="tabular divide-y divide-slate-500/10">
+          <tbody className="tabular divide-y divide-ink-500/10">
             {profile.components.map((item) => (
               <tr key={item.component}>
-                <td className="py-2 text-slate-200">
+                <td className="py-2 text-ink-200">
                   <span className="inline-flex items-center gap-2">
                     <span className="size-2.5 rounded-sm" style={{ backgroundColor: COMPONENT_COLORS[item.component] }} aria-hidden />
                     {COMPONENT_LABELS[item.component]}
                   </span>
                 </td>
-                <td className="py-2 text-right text-slate-400">{Math.round(item.weight * 100)}%</td>
-                <td className="py-2 text-right text-slate-300">{formatScore(item.average_score)}</td>
-                <td className="py-2 text-right font-semibold text-slate-100">{item.weighted_contribution.toFixed(1)}</td>
+                <td className="py-2 text-right text-ink-400">{Math.round(item.weight * 100)}%</td>
+                <td className="py-2 text-right text-ink-300">{formatScore(item.average_score)}</td>
+                <td className="py-2 text-right font-semibold text-ink-100">{item.weighted_contribution.toFixed(1)}</td>
               </tr>
             ))}
           </tbody>
           <tfoot>
-            <tr className="border-t border-slate-500/20 text-slate-300">
+            <tr className="border-t border-ink-500/20 text-ink-300">
               <td className="pt-2 text-xs" colSpan={3}>
                 Average daily score
               </td>
-              <td className="tabular pt-2 text-right font-semibold text-slate-50">{total.toFixed(1)}</td>
+              <td className="tabular pt-2 text-right font-semibold text-ink-50">{total.toFixed(1)}</td>
             </tr>
           </tfoot>
         </table>
@@ -137,7 +137,7 @@ export function BehaviorComparisonCard({ profile }: { profile: UserProfile }) {
       <CardContent className="grid gap-x-8 gap-y-5 md:grid-cols-2">
         {groups.map(({ group, rows }) => (
           <div key={group}>
-            <p className="mb-2 text-xs font-medium tracking-wide text-slate-500 uppercase">{GROUP_LABELS[group]}</p>
+            <p className="mb-2 text-xs font-medium tracking-wide text-ink-500 uppercase">{GROUP_LABELS[group]}</p>
             <ul className="space-y-2">
               {rows.map((row) => {
                 const ratio = row.population_mean > 0 ? row.user_mean / row.population_mean : null;
@@ -145,26 +145,26 @@ export function BehaviorComparisonCard({ profile }: { profile: UserProfile }) {
                 const elevated = ratio !== null && ratio >= 2;
                 return (
                   <li key={row.feature} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 text-sm">
-                    <span className="truncate text-slate-300" title={row.label}>
+                    <span className="truncate text-ink-300" title={row.label}>
                       {row.label}
                     </span>
-                    <span className="tabular text-xs text-slate-400">
-                      <span className="text-slate-100">{formatCompact(row.user_mean)}</span> vs {formatCompact(row.population_mean)}
+                    <span className="tabular text-xs text-ink-400">
+                      <span className="text-ink-100">{formatCompact(row.user_mean)}</span> vs {formatCompact(row.population_mean)}
                       <span
                         className={cn(
                           "ml-2 inline-block w-12 rounded px-1 text-right",
-                          elevated ? "bg-risk-high/15 text-orange-300" : "text-slate-500",
+                          elevated ? "bg-elevated/15 text-elevated" : "text-ink-500",
                         )}
                       >
                         {ratio === null ? "—" : `${ratio.toFixed(1)}×`}
                       </span>
                     </span>
-                    <div className="relative col-span-2 h-1 rounded-full bg-slate-700/40">
+                    <div className="relative col-span-2 h-1 rounded-full bg-ink-700/40">
                       <div
-                        className={cn("h-full rounded-full", elevated ? "bg-risk-high" : "bg-slate-400/70")}
+                        className={cn("h-full rounded-full", elevated ? "bg-elevated" : "bg-ink-400/70")}
                         style={{ width: `${width}%` }}
                       />
-                      <span className="absolute top-1/2 h-2.5 w-px -translate-y-1/2 bg-slate-300/60" style={{ left: "33.3%" }} aria-hidden />
+                      <span className="absolute top-1/2 h-2.5 w-px -translate-y-1/2 bg-ink-300/60" style={{ left: "33.3%" }} aria-hidden />
                     </div>
                   </li>
                 );
@@ -172,7 +172,7 @@ export function BehaviorComparisonCard({ profile }: { profile: UserProfile }) {
             </ul>
           </div>
         ))}
-        <p className="text-xs text-slate-500 md:col-span-2">
+        <p className="text-xs text-ink-500 md:col-span-2">
           The tick marks the population average (1×). Bars are capped at 3×; values of 2× or more are highlighted.
         </p>
       </CardContent>

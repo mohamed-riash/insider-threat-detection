@@ -544,3 +544,12 @@ export interface ReportSummaryResponse {
 }
 
 export type ExportDataset = "users" | "daily" | "anomalies" | "clusters" | "rules";
+
+export interface RadarUser {
+  user_id: string;
+  risk_score: number;
+  risk_level: RiskLevel;
+  cluster_id: number;
+  anomaly_days: number;
+  score_source: ScoreSource;
+}

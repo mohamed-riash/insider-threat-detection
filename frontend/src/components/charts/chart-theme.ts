@@ -1,6 +1,10 @@
-export const axisTick = { fill: "#94a3b8", fontSize: 11 };
-export const gridStroke = "rgb(148 163 184 / 0.1)";
-export const cursorFill = "rgb(148 163 184 / 0.08)";
+export const axisTick = { fill: "#958e80", fontSize: 10.5, fontFamily: "Geist Mono Variable, ui-monospace, monospace" };
+export const gridStroke = "rgb(235 230 219 / 0.06)";
+export const cursorFill = "rgb(235 230 219 / 0.05)";
+export const markerStroke = "#0c0b0a";
+
+// Primary data ink: bone on graphite, like print.
+export const SERIES = "#ebe6db";
 
 // Reference categorical order (dark steps), validated for adjacent pairs.
 // Assigned by entity (cluster id), never by rank.
@@ -12,9 +16,9 @@ export function clusterColor(clusterId: number) {
 
 // Validated as a set (all pairs) on the dark surface; always shown next to a text label.
 export const COMPONENT_COLORS = {
-  anomaly: "#9887ef",
-  behavior: "#e24d8b",
-  association: "#0aac23",
+  anomaly: "#b7e22c",
+  behavior: "#338ced",
+  association: "#e76624",
 } as const;
 
 export const COMPONENT_LABELS = {
@@ -23,5 +27,6 @@ export const COMPONENT_LABELS = {
   association: "Association evidence",
 } as const;
 
-export const ANOMALY_COLOR = "#a78bfa";
-export const NEUTRAL_BAR = "#475569";
+// Anomalies are the signals the model picks up, so they wear the accent colour.
+export const ANOMALY_COLOR = "#b7e22c";
+export const NEUTRAL_BAR = "#57524a";

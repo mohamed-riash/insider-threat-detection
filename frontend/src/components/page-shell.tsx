@@ -45,7 +45,7 @@ export function QueryContent<T>({
       aria-busy={isFetching}
     >
       {isError && (
-        <p role="alert" className="rounded-lg border border-risk-critical/30 bg-risk-critical/10 px-4 py-2.5 text-sm text-red-200">
+        <p role="alert" className="rounded-lg border border-risk-critical/30 bg-risk-critical/10 px-4 py-2.5 text-sm text-elevated">
           Couldn't refresh: {describeApiError(error)} Showing the last loaded data.
         </p>
       )}
@@ -59,18 +59,18 @@ export function PageSkeleton({ kpis = 5 }: { kpis?: 4 | 5 | 6 }) {
     <div className="flex flex-col gap-6" aria-busy aria-label="Loading">
       <KpiGridSkeleton count={kpis} />
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <div className="glass h-95 p-5 xl:col-span-2">
+        <div className="panel h-95 p-5 xl:col-span-2">
           <Skeleton className="h-4 w-36" />
           <Skeleton className="mt-6 h-72.5 w-full" />
         </div>
-        <div className="glass h-95 space-y-5 p-5">
+        <div className="panel h-95 space-y-5 p-5">
           <Skeleton className="h-4 w-32" />
           {Array.from({ length: 5 }, (_, index) => (
             <Skeleton key={index} className="h-8 w-full" />
           ))}
         </div>
       </div>
-      <div className="glass h-90 p-5">
+      <div className="panel h-90 p-5">
         <Skeleton className="h-4 w-40" />
         {Array.from({ length: 7 }, (_, index) => (
           <Skeleton key={index} className="mt-4 h-6 w-full" />
