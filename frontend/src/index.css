@@ -40,11 +40,11 @@
   --color-signal-950: #161b06;
   --color-accent: #b7e22c;
 
-  /* Risk runs from calm to ultraviolet; validated for colour-blind separation. */
+  /* Risk runs from calm teal to alarm red; validated for colour-blind separation. */
   --color-risk-low: #00a888;
   --color-risk-moderate: #d28e05;
-  --color-risk-high: #e24d8b;
-  --color-risk-critical: #9887ef;
+  --color-risk-high: #9887ef;
+  --color-risk-critical: #e5484d;
 
   --color-elevated: #e76624;
   --color-reduced: #338ced;

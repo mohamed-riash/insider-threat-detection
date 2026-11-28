@@ -18,7 +18,7 @@ export const RISK_TIMELINE_METRICS: TrendMetric<TimelinePoint>[] = [
     key: "flagged",
     label: "High & critical",
     description: "user-days scored High or Critical",
-    color: "#e24d8b",
+    color: "#e5484d",
     value: (point) => point.high_risk_days + point.critical_risk_days,
     aggregate: "sum",
     format: formatInteger,

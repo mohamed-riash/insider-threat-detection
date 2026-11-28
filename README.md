@@ -189,12 +189,14 @@ insider-threat-detection/
 │   ├── clustering/
 │   ├── anomaly/
 │   ├── association/
+│   ├── analytics/
 │   └── risk/
-├── dashboard/
-│   ├── app.py
-│   ├── pages/
-│   ├── components/
-│   └── utils/
+├── backend/                   # FastAPI service that serves the results
+│   ├── app/                   # api/, schemas/, services/, core/
+│   └── tests/
+├── frontend/                  # React dashboard (Vite + TypeScript)
+│   └── src/                   # pages/, components/, api/, lib/
+├── scripts/                   # Small helpers that produce result files
 ├── reports/                   # Methodology, findings, and figures
 ├── tests/                     # Automated tests
 ├── main.py
