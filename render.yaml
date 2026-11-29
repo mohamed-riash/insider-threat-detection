@@ -1,0 +1,27 @@
+# Render Blueprint for the FastAPI backend.
+# The service reads the pipeline outputs from results/ at the repo root (see backend/app/core/config.py).
+services:
+  - type: web
+    name: insider-threat-api
+    runtime: python
+    plan: free
+    # Redeploy on every push to the connected branch
+    autoDeploy: true
+    rootDir: backend
+    # Only redeploy when the API or its data changes: each build pulls ~170 MB of LFS CSVs,
+    # and GitHub's free LFS bandwidth is about 1 GB a month.
+    buildFilter:
+      paths:
+        - backend/**
+        - results/**
+      ignoredPaths:
+        - backend/tests/**
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.1"
+      # Comma-separated frontend origins, e.g. https://your-app.vercel.app (no trailing slash)
+      - key: ITD_CORS_ORIGINS
+        sync: false
