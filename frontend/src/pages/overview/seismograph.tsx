@@ -39,6 +39,23 @@ export function Seismograph({ timeline }: SeismographProps) {
     return { upMax: up, downMax: down, months: ticks };
   }, [timeline]);
 
+  // One path per colour instead of ~1,500 rects: far fewer DOM nodes, and hovering doesn't touch them.
+  const bars = useMemo(() => {
+    let high = "";
+    let critical = "";
+    let anomaly = "";
+    const bar = (x: number, y: number, h: number) => (h > 0 ? `M${x} ${y}h${BAR - 1}v${h}h${1 - BAR}z` : "");
+    timeline.forEach((point, index) => {
+      const x = index * BAR;
+      const highHeight = (point.high_risk_days / upMax) * (MID - 6);
+      const criticalHeight = (point.critical_risk_days / upMax) * (MID - 6);
+      high += bar(x, MID - highHeight, highHeight);
+      critical += bar(x, MID - highHeight - criticalHeight, criticalHeight);
+      anomaly += bar(x, MID + 1, (point.anomaly_days / downMax) * (HEIGHT - MID - 6));
+    });
+    return { high, critical, anomaly };
+  }, [timeline, upMax, downMax]);
+
   const indexOf = (date: string | undefined, fallback: number) => {
     if (!date) return fallback;
     const found = timeline.findIndex((point) => point.date >= date);
@@ -126,19 +143,9 @@ export function Seismograph({ timeline }: SeismographProps) {
             {[0.25, 0.5, 0.75, 1].map((step) => (
               <line key={step} x1={0} x2={width} y1={MID - (MID - 6) * step} y2={MID - (MID - 6) * step} stroke="rgb(235 230 219 / 0.05)" />
             ))}
-            {timeline.map((point, index) => {
-              const x = index * BAR;
-              const high = (point.high_risk_days / upMax) * (MID - 6);
-              const critical = (point.critical_risk_days / upMax) * (MID - 6);
-              const down = (point.anomaly_days / downMax) * (HEIGHT - MID - 6);
-              return (
-                <g key={point.date}>
-                  <rect x={x} y={MID - high} width={BAR - 1} height={high} fill="var(--color-risk-high)" />
-                  {critical > 0 && <rect x={x} y={MID - high - critical} width={BAR - 1} height={critical} fill="var(--color-risk-critical)" />}
-                  <rect x={x} y={MID + 1} width={BAR - 1} height={down} fill="var(--color-accent)" opacity={0.85} />
-                </g>
-              );
-            })}
+            <path d={bars.high} fill="var(--color-risk-high)" />
+            <path d={bars.critical} fill="var(--color-risk-critical)" />
+            <path d={bars.anomaly} fill="var(--color-accent)" opacity={0.85} />
             <line x1={0} x2={width} y1={MID} y2={MID} stroke="rgb(235 230 219 / 0.35)" />
             {selection && (
               <>

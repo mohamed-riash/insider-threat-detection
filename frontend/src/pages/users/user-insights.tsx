@@ -6,11 +6,12 @@ import type { UserProfile } from "@/types/api";
 
 export function HistoricalVsRecentCard({ profile }: { profile: UserProfile }) {
   const { historical_vs_recent: data } = profile;
-  const delta = data.recent_score === null ? null : data.recent_score - data.historical_score;
+  const delta =
+    data.recent_score === null || data.historical_score === null ? null : data.recent_score - data.historical_score;
   const rows = [
     {
-      label: "Historical",
-      caption: "All observed days",
+      label: "Earlier",
+      caption: `Before ${formatDay(data.recent_window_start)}`,
       score: data.historical_score,
       daily: data.historical_average_daily,
     },
@@ -24,7 +25,10 @@ export function HistoricalVsRecentCard({ profile }: { profile: UserProfile }) {
 
   return (
     <Card>
-      <CardHeader title="Historical vs recent risk" description="User score over the full history and the last 30 days" />
+      <CardHeader
+        title="Earlier vs recent risk"
+        description="Peak daily score before and inside the last 30 days. The user score is the higher of the two."
+      />
       <CardContent className="space-y-5">
         {rows.map((row) => (
           <div key={row.label}>
@@ -45,7 +49,9 @@ export function HistoricalVsRecentCard({ profile }: { profile: UserProfile }) {
         ))}
         <p className="border-t border-ink-500/10 pt-4 text-xs text-ink-400">
           {delta === null ? (
-            "No activity in the recent window, so the final score uses the historical value."
+            data.recent_score === null
+              ? "No activity in the recent window."
+              : "No activity before the recent window."
           ) : (
             <>
               Recent is{" "}
@@ -53,7 +59,7 @@ export function HistoricalVsRecentCard({ profile }: { profile: UserProfile }) {
                 {delta > 0 ? "+" : ""}
                 {delta.toFixed(1)}
               </span>{" "}
-              points {delta > 0 ? "above" : "below"} the historical score.
+              points {delta > 0 ? "above" : "below"} the earlier peak.
             </>
           )}
         </p>

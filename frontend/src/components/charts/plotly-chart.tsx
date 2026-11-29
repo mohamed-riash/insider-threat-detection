@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import type { Config, Data, Layout, PlotlyHTMLElement } from "plotly.js-dist-min";
+import type { Config, Data, Layout, PlotlyHTMLElement } from "plotly.js-cartesian-dist-min";
 import { Skeleton } from "@/components/ui/skeleton";
 
-type PlotlyModule = typeof import("plotly.js-dist-min");
+type PlotlyModule = typeof import("plotly.js-cartesian-dist-min");
 
 let plotlyPromise: Promise<PlotlyModule> | null = null;
 
-// Plotly is large, so it is only fetched by the pages that draw with it.
+// Plotly is large, so only the cartesian build (scatter, heatmap) is used, and only the pages that draw with it fetch it.
 function loadPlotly() {
-  plotlyPromise ??= import("plotly.js-dist-min").then(
+  plotlyPromise ??= import("plotly.js-cartesian-dist-min").then(
     (module) => ((module as unknown as { default?: PlotlyModule }).default ?? module) as PlotlyModule,
   );
   return plotlyPromise;
@@ -48,7 +48,9 @@ export function PlotlyChart({ data, layout, config, height, label, onPointClick 
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const clickRef = useRef(onPointClick);
-  clickRef.current = onPointClick;
+  useEffect(() => {
+    clickRef.current = onPointClick;
+  }, [onPointClick]);
 
   useEffect(() => {
     let cancelled = false;

@@ -124,7 +124,7 @@ export function DataTable<TData extends RowData>({
           {loading && !data
             ? Array.from({ length: skeletonRows }, (_, index) => (
                 <tr key={index}>
-                  {columns.map((_, cell) => (
+                  {columns.map((_column, cell) => (
                     <td key={cell} className="px-3 py-3 first:pl-5 last:pr-5">
                       <Skeleton className="h-4 w-full max-w-28" />
                     </td>

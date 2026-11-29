@@ -7,6 +7,7 @@ from app.services.common import (
     daily_timeline,
     days_in_period,
     level_distribution,
+    period_user_peaks,
     records,
 )
 
@@ -20,6 +21,7 @@ def build_overview(start: date | None, end: date | None, alerts_limit: int, top_
     user_days = len(period)
     anomaly_days = int(period["is_anomaly"].sum())
     distribution = level_distribution(period["risk_level"])
+    peaks = period_user_peaks(period)
     by_level = {item["risk_level"]: item["count"] for item in distribution}
 
     kpis = {
@@ -30,8 +32,9 @@ def build_overview(start: date | None, end: date | None, alerts_limit: int, top_
         "high_risk_days": by_level["High"],
         "critical_risk_days": by_level["Critical"],
         "average_daily_risk": float(period["daily_risk_score"].mean()) if user_days else None,
-        "high_risk_users": int((users["user_risk_level"] == "High").sum()),
-        "critical_risk_users": int((users["user_risk_level"] == "Critical").sum()),
+        # Users whose peak day in the selected period reached the level.
+        "high_risk_users": int((peaks["peak_level"] == "High").sum()),
+        "critical_risk_users": int((peaks["peak_level"] == "Critical").sum()),
         "assessed_users": len(users),
     }
 

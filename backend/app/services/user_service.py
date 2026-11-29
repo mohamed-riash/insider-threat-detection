@@ -22,7 +22,9 @@ TIMELINE_COLUMNS = {
     "assoc_top_pattern": "top_pattern",
 }
 
-EVIDENCE_PATTERN = re.compile(r"(?P<feature>[a-z_]+) \(observed: (?P<observed>[-\d.]+), deviation: (?P<deviation>[-\d.]+)\)")
+EVIDENCE_PATTERN = re.compile(
+    r"(?P<feature>[a-z_]+) \(observed: (?P<observed>[-\d.]+), deviation: (?P<deviation>[-\d.]+)\)"
+)
 
 
 def _user_days(user_id: str) -> pd.DataFrame:
@@ -53,7 +55,6 @@ def _weights() -> dict[str, float]:
 def user_profile(user_id: str) -> dict:
     row = _user_row(user_id)
     days = _user_days(user_id)
-    population = data_service.user_days()
     weights = _weights()
 
     components = {
@@ -63,7 +64,7 @@ def user_profile(user_id: str) -> dict:
     }
 
     user_means = days[BEHAVIOR_FEATURES].mean()
-    population_means = population[BEHAVIOR_FEATURES].mean()
+    population_means = data_service.population_means()
     behavior = [
         {
             "feature": feature,
@@ -80,7 +81,7 @@ def user_profile(user_id: str) -> dict:
         "user_id": user_id,
         "risk_score": clean(row["user_risk_score"]),
         "risk_level": str(row["user_risk_level"]),
-        "score_source": row["score_source"],
+        "peak_date": clean(row["peak_date"]),
         "cluster_id": clean(row["cluster_id"]),
         "last_assessment": clean(row["last_assessment"]),
         "first_seen": clean(row["first_seen"]),
@@ -161,7 +162,17 @@ def user_evidence(user_id: str, day: date) -> dict:
         if not rule_match.empty:
             rule = records(
                 rule_match,
-                ["rule_id", "antecedent", "consequent", "itemset", "support", "confidence", "lift", "theme", "strength"],
+                [
+                    "rule_id",
+                    "antecedent",
+                    "consequent",
+                    "itemset",
+                    "support",
+                    "confidence",
+                    "lift",
+                    "theme",
+                    "strength",
+                ],
             )[0]
 
     scores = {

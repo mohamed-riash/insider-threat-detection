@@ -1,6 +1,7 @@
 # Association Results - Dashboard Integration
 
-Everything in this folder is produced by `notebooks/07_association_rules.ipynb` from  
+Everything in this folder is produced by `python -m insider_threat run --stage association` (the code in  
+`src/insider_threat/models/association.py`, developed in `notebooks/07_association_rules.ipynb`) from  
 `data/features/user_daily_features.csv` (330,452 user-days, 1,000 users).
 
 > Rules are **co-occurrence patterns**, not proof of causation or malicious intent. The evidence score is **not a probability**; use it as one indicator for human review.
@@ -22,7 +23,7 @@ Everything in this folder is produced by `notebooks/07_association_rules.ipynb` 
 | `association_rules_top.csv`      | 4     | keeps the 4 strongest                                                                                                   |
 | `association_rules_funnel.csv`   | -     | the numbers above, step by step: 1,517 -> 1,067 -> 307 -> 46 -> 29 -> 12 -> 4                                           |
 
-Other files: `frequent_itemsets.csv` (409 itemsets: `itemset, size, support, n_user_days`), `scoring_patterns.csv` (the 19 patterns behind the evidence score), `figures_notebook/` (3 charts).
+Other files: `frequent_itemsets.csv` (409 itemsets: `itemset, size, support, n_user_days`), `scoring_patterns.csv` (the 19 patterns behind the evidence score), `high_item_thresholds.csv` (the cut-off chosen for every "high" item), `figures_notebook/` (3 charts).
 
 ### Rule columns
 

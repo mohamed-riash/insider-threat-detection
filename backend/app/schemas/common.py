@@ -4,7 +4,6 @@ from typing import Literal
 from pydantic import BaseModel
 
 RiskLevel = Literal["Low", "Moderate", "High", "Critical"]
-ScoreSource = Literal["recent", "historical"]
 SortDirection = Literal["asc", "desc"]
 
 
@@ -52,7 +51,7 @@ class UserRiskSummary(BaseModel):
     user_id: str
     risk_score: float
     risk_level: RiskLevel
-    score_source: ScoreSource
+    peak_date: date
     anomaly_days: int
     high_risk_days: int
     critical_risk_days: int
@@ -61,7 +60,7 @@ class UserRiskSummary(BaseModel):
 
 
 class UserRiskRow(UserRiskSummary):
-    historical_risk_score: float
+    historical_risk_score: float | None
     recent_risk_score: float | None
     average_daily_risk: float
     maximum_daily_risk: float

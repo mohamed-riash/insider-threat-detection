@@ -133,7 +133,12 @@ def _pca() -> dict:
         "points": records(points, ["user_id", "date", "cluster_id", "pc1", "pc2", "is_anomaly"]),
         "centroids": records(centroids, ["cluster_id", "pc1", "pc2"]),
         "loadings": [
-            {"feature": feature, "label": FEATURE_LABELS[feature], "pc1": float(components[i, 0]), "pc2": float(components[i, 1])}
+            {
+                "feature": feature,
+                "label": FEATURE_LABELS[feature],
+                "pc1": float(components[i, 0]),
+                "pc2": float(components[i, 1]),
+            }
             for i, feature in enumerate(CLUSTERING_FEATURES)
         ],
     }
@@ -191,7 +196,11 @@ def cluster_detail(cluster_id: int, top_users_limit: int) -> dict:
     summary = next(row for row in _summary_rows() if row["cluster_id"] == cluster_id)
 
     users = data_service.users().set_index("user_id")
-    top = members.groupby("user_id", observed=True).agg(days=("date", "size"), anomaly_days=("is_anomaly", "sum")).reset_index()
+    top = (
+        members.groupby("user_id", observed=True)
+        .agg(days=("date", "size"), anomaly_days=("is_anomaly", "sum"))
+        .reset_index()
+    )
     top = top.sort_values(["days", "user_id"], ascending=[False, True]).head(top_users_limit)
     top["user_id"] = top["user_id"].astype(str)
     top["risk_level"] = top["user_id"].map(users["user_risk_level"]).astype(str)

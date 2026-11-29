@@ -158,7 +158,7 @@ export function TrendCard<T>({ title, rows, metrics, getDate, getWeight, weightL
                 </tr>
               </thead>
               <tbody className="tabular divide-y divide-ink-500/10">
-                {[...data].reverse().map((row) => (
+                {data.toReversed().map((row) => (
                   <tr key={row.date}>
                     <td className="px-3 py-1.5 text-ink-300">{formatDay(row.date)}</td>
                     <td className="px-3 py-1.5 text-right text-ink-100">{metric.format(row.value)}</td>

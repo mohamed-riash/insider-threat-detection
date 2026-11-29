@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CalendarRange } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { shiftDay } from "@/lib/format";
@@ -20,13 +20,16 @@ const PRESETS = [
 ] as const;
 
 export function DateRangeFilter({ value, onChange, minDate, maxDate }: DateRangeFilterProps) {
-  const [start, setStart] = useState(value.start_date ?? minDate);
-  const [end, setEnd] = useState(value.end_date ?? maxDate);
-
-  useEffect(() => {
-    setStart(value.start_date ?? minDate);
-    setEnd(value.end_date ?? maxDate);
-  }, [value.start_date, value.end_date, minDate, maxDate]);
+  const applied = { start: value.start_date ?? minDate, end: value.end_date ?? maxDate };
+  const [start, setStart] = useState(applied.start);
+  const [end, setEnd] = useState(applied.end);
+  // When the applied range changes from outside (URL, preset), show it: adjust state during render.
+  const [shown, setShown] = useState(applied);
+  if (applied.start !== shown.start || applied.end !== shown.end) {
+    setShown(applied);
+    setStart(applied.start);
+    setEnd(applied.end);
+  }
 
   const invalid = start > end;
   const dirty = start !== (value.start_date ?? minDate) || end !== (value.end_date ?? maxDate);

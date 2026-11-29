@@ -49,14 +49,14 @@ def anomaly_summary(start: date | None, end: date | None, top_users_limit: int) 
         ]
 
     timeline = (
-        period.groupby("date")
-        .agg(user_days=("user_id", "size"), anomaly_days=("is_anomaly", "sum"))
-        .reset_index()
+        period.groupby("date").agg(user_days=("user_id", "size"), anomaly_days=("is_anomaly", "sum")).reset_index()
     )
     timeline["anomaly_rate_percent"] = timeline["anomaly_days"] / timeline["user_days"] * 100
 
     by_level = (
-        pd.crosstab(period["risk_level"], period["is_anomaly"]).reindex(index=RISK_LEVELS, columns=[False, True], fill_value=0)
+        pd.crosstab(period["risk_level"], period["is_anomaly"]).reindex(
+            index=RISK_LEVELS, columns=[False, True], fill_value=0
+        )
         if total
         else pd.DataFrame(0, index=RISK_LEVELS, columns=[False, True])
     )
@@ -83,7 +83,9 @@ def anomaly_summary(start: date | None, end: date | None, top_users_limit: int) 
 
     boundary = None
     if len(anomalies) and len(anomalies) < total:
-        boundary = float((anomalies["anomaly_score"].max() + period.loc[~period["is_anomaly"], "anomaly_score"].min()) / 2)
+        boundary = float(
+            (anomalies["anomaly_score"].max() + period.loc[~period["is_anomaly"], "anomaly_score"].min()) / 2
+        )
 
     return {
         "period": period_info,
@@ -105,7 +107,15 @@ def anomaly_summary(start: date | None, end: date | None, top_users_limit: int) 
         "by_cluster": records(by_cluster, ["cluster_id", "user_days", "anomaly_days", "anomaly_rate_percent"]),
         "top_users": records(
             top,
-            ["user_id", "anomaly_days", "observed_days", "anomaly_rate_percent", "lowest_score", "risk_level", "risk_score"],
+            [
+                "user_id",
+                "anomaly_days",
+                "observed_days",
+                "anomaly_rate_percent",
+                "lowest_score",
+                "risk_level",
+                "risk_score",
+            ],
         ),
     }
 

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useNavigate } from "react-router";
-import type { Data, Layout } from "plotly.js-dist-min";
+import type { Data, Layout } from "plotly.js-cartesian-dist-min";
 import {
   Bar,
   BarChart,
@@ -108,7 +108,7 @@ interface PcaCardProps {
 
 export function PcaCard({ pca, selected }: PcaCardProps) {
   const navigate = useNavigate();
-  const clusters = useMemo(() => [...new Set(pca.points.map((point) => point.cluster_id))].sort((a, b) => a - b), [pca]);
+  const clusters = useMemo(() => [...new Set(pca.points.map((point) => point.cluster_id))].toSorted((a, b) => a - b), [pca]);
 
   const data = useMemo<Data[]>(
     () =>
@@ -116,7 +116,7 @@ export function PcaCard({ pca, selected }: PcaCardProps) {
         const points = pca.points.filter((point) => point.cluster_id === cluster);
         const dimmed = selected !== null && selected !== cluster;
         return {
-          type: "scattergl",
+          type: "scatter",
           mode: "markers",
           name: `Cluster ${cluster}`,
           x: points.map((point) => point.pc1),
@@ -176,7 +176,7 @@ export function PcaCard({ pca, selected }: PcaCardProps) {
 }
 
 export function ClusterSizeCard({ clusters, selected, onSelect }: { clusters: ClusterSummary[]; selected: number | null; onSelect: (id: number) => void }) {
-  const data = [...clusters].sort((a, b) => b.user_days - a.user_days);
+  const data = clusters.toSorted((a, b) => b.user_days - a.user_days);
   return (
     <Card>
       <CardHeader title="Cluster distribution" description="Share of all user-days in each cluster" />

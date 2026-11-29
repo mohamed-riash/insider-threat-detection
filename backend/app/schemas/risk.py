@@ -1,14 +1,15 @@
 from pydantic import BaseModel
 
-from app.schemas.common import LevelCount, Pagination, Period, RiskLevel, ScoreSource, TimelinePoint, UserRiskRow
+from app.schemas.common import LevelCount, Pagination, Period, RiskLevel, TimelinePoint, UserRiskRow
 
 
 class RiskKpis(BaseModel):
+    """User counts use each user's peak day inside the selected period."""
+
     assessed_users: int
-    average_user_score: float
+    average_user_score: float | None
     high_risk_users: int
     critical_risk_users: int
-    historical_score_users: int
     users_with_flagged_days: int
     high_risk_days: int
     critical_risk_days: int
@@ -48,7 +49,6 @@ class RadarUser(BaseModel):
     risk_level: RiskLevel
     cluster_id: int
     anomaly_days: int
-    score_source: ScoreSource
 
 
 class RadarResponse(BaseModel):

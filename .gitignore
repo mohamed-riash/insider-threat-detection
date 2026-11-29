@@ -1,8 +1,11 @@
 # Python
 __pycache__/
+*.py[cod]
 *.egg-info/
+.pytest_cache/
+.ruff_cache/
 
-# Virtual Environment
+# Virtual environment
 .venv/
 venv/
 env/
@@ -15,29 +18,27 @@ env/
 # Jupyter
 .ipynb_checkpoints/
 
-# IDE
+# IDE and OS
 .vscode/
 .idea/
-
-
-
-
-*.py[cod]
-
-# Operating System
 .DS_Store
 Thumbs.db
 
-# Dataset files (too large for GitHub; download separately)
+# Dataset (CERT r4.2 is about 1.6 GB and has its own terms of use; download it separately)
 data/raw/*
 !data/raw/.gitkeep
-
-data/processed/*
-!data/processed/.gitkeep
-
+data/cleaned/*
+!data/cleaned/.gitkeep
 data/features/*
 !data/features/.gitkeep
 
-# Cleaned data (~1.6 GB)
-data/cleaned/*
-!data/cleaned/.gitkeep
+# Trained models are rebuilt by the pipeline in seconds
+models/*
+!models/.gitkeep
+
+# Intermediate files notebook 09 writes for notebook 10 (the pipeline keeps them in memory).
+# The feature-level file alone is about 300 MB.
+results/risk/behavioral_deviation_*.csv
+
+# Half-written pipeline outputs
+*.tmp

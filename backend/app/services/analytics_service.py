@@ -86,7 +86,9 @@ def activity(start: date | None, end: date | None) -> dict:
                 "events": total,
                 "per_user_day": total / total_days if total_days else 0.0,
                 "active_day_share_percent": float((period[columns["total"]] > 0).mean() * 100) if total_days else 0.0,
-                "after_hours_share_percent": float(period[columns["after_hours"]].sum()) / total * 100 if total else 0.0,
+                "after_hours_share_percent": float(period[columns["after_hours"]].sum()) / total * 100
+                if total
+                else 0.0,
                 "weekend_share_percent": float(period[columns["weekend"]].sum()) / total * 100 if total else 0.0,
             }
         )
@@ -96,8 +98,11 @@ def activity(start: date | None, end: date | None) -> dict:
     if hourly is not None:
         by_hour = hourly.pivot_table(index="hour", columns="source", values="events", aggfunc="sum", fill_value=0)
         by_hour = by_hour.reindex(range(24), fill_value=0)
-        heatmap = hourly.groupby(["weekday", "hour"])["events"].sum().unstack(fill_value=0).reindex(
-            index=range(7), columns=range(24), fill_value=0
+        heatmap = (
+            hourly.groupby(["weekday", "hour"])["events"]
+            .sum()
+            .unstack(fill_value=0)
+            .reindex(index=range(7), columns=range(24), fill_value=0)
         )
         hourly_payload = {
             "scope": "Full dataset (built from data/cleaned by scripts/build_activity_profile.py)",

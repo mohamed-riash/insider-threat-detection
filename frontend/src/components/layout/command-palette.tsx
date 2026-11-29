@@ -63,9 +63,9 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
     const users = term
       ? (radar.data?.items ?? [])
           .filter((user) => user.user_id.includes(upper))
-          .sort((a, b) => Number(b.user_id.startsWith(upper)) - Number(a.user_id.startsWith(upper)) || b.risk_score - a.risk_score)
+          .toSorted((a, b) => Number(b.user_id.startsWith(upper)) - Number(a.user_id.startsWith(upper)) || b.risk_score - a.risk_score)
           .slice(0, MAX_USERS)
-      : [...(radar.data?.items ?? [])].sort((a, b) => b.risk_score - a.risk_score).slice(0, 5);
+      : (radar.data?.items ?? []).toSorted((a, b) => b.risk_score - a.risk_score).slice(0, 5);
 
     const userResults: Result[] = users.map((user) => ({
       id: user.user_id,

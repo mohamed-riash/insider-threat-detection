@@ -1,3 +1,4 @@
+/* oxlint-disable react/jsx-key -- table cells are passed as arrays; SimpleTable wraps each one in a keyed <td>. */
 import type { ReactNode } from "react";
 import { Printer } from "lucide-react";
 import { useReportSummary } from "@/api/queries";
@@ -105,20 +106,20 @@ function Report({ data }: { data: ReportSummaryResponse }) {
 
       <Section title="Risk summary">
         <div className="grid gap-6 md:grid-cols-2">
-          <LevelTable title="Users by level (latest assessment)" rows={risk.user_distribution} unit="Users" />
+          <LevelTable title="Users by peak-day level (period)" rows={risk.user_distribution} unit="Users" />
           <LevelTable title="User-days by level (period)" rows={risk.day_distribution} unit="User-days" />
         </div>
       </Section>
 
-      <Section title="User risk report" description="Highest user scores in the latest assessment">
+      <Section title="User risk report" description="Highest user scores (peak daily score over the whole dataset)">
         <SimpleTable
-          headers={["User", "Score", "Level", "Source", "Anomaly days", "High days", "Critical days", "Cluster", "Last assessment"]}
+          headers={["User", "Score", "Level", "Peak day", "Anomaly days", "High days", "Critical days", "Cluster", "Last assessment"]}
           align={["left", "right", "left", "left", "right", "right", "right", "right", "right"]}
           rows={data.top_users.map((user) => [
             <span className="font-mono">{user.user_id}</span>,
             formatScore(user.risk_score),
             <RiskBadge level={user.risk_level} />,
-            user.score_source === "recent" ? "Recent" : "Historical",
+            formatDay(user.peak_date),
             formatInteger(user.anomaly_days),
             formatInteger(user.high_risk_days),
             formatInteger(user.critical_risk_days),
@@ -216,7 +217,10 @@ function Report({ data }: { data: ReportSummaryResponse }) {
       <Section title="Methodology">
         <div className="grid gap-6 text-sm md:grid-cols-3">
           <WeightList title="Daily risk score" weights={data.methodology.daily_score_weights} />
-          <WeightList title="User risk score" weights={data.methodology.user_score_weights} />
+          <div>
+            <p className="font-medium text-ink-200">User risk score</p>
+            <p className="mt-2 text-ink-300">The user's {data.methodology.user_score}.</p>
+          </div>
           <div>
             <p className="font-medium text-ink-200">Risk levels</p>
             <ul className="tabular mt-2 space-y-1 text-ink-300">

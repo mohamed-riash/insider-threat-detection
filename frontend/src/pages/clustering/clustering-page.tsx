@@ -67,8 +67,8 @@ export function ClusteringPage() {
 
 function ClusteringKpis({ data }: { data: ClustersResponse }) {
   const totalDays = data.clusters.reduce((sum, cluster) => sum + cluster.user_days, 0);
-  const largest = [...data.clusters].sort((a, b) => b.user_days - a.user_days)[0]!;
-  const riskiest = [...data.clusters].sort((a, b) => b.average_risk - a.average_risk)[0]!;
+  const largest = data.clusters.toSorted((a, b) => b.user_days - a.user_days)[0]!;
+  const riskiest = data.clusters.toSorted((a, b) => b.average_risk - a.average_risk)[0]!;
   return (
     <KpiGrid label="Clustering indicators">
       <KpiCard label="Clusters" value={String(data.evaluation?.selected_k ?? data.clusters.length)} icon={Network} hint="K-Means, K chosen by elbow and silhouette" />

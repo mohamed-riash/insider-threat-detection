@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from app.schemas.common import LevelCount, RiskLevel, ScoreSource
+from app.schemas.common import LevelCount, RiskLevel
 
 Component = Literal["anomaly", "behavior", "association"]
 
@@ -12,7 +12,7 @@ class UserKpis(BaseModel):
     average_risk: float
     maximum_risk: float
     recent_risk: float | None
-    historical_risk: float
+    historical_risk: float | None
     anomaly_days: int
     high_risk_days: int
     critical_risk_days: int
@@ -20,9 +20,11 @@ class UserKpis(BaseModel):
 
 
 class HistoricalVsRecent(BaseModel):
-    historical_score: float
+    """Peak and average daily score before and inside the recent window."""
+
+    historical_score: float | None
     recent_score: float | None
-    historical_average_daily: float
+    historical_average_daily: float | None
     recent_average_daily: float | None
     recent_window_start: date
     recent_window_end: date
@@ -52,7 +54,7 @@ class UserProfileResponse(BaseModel):
     user_id: str
     risk_score: float
     risk_level: RiskLevel
-    score_source: ScoreSource
+    peak_date: date
     cluster_id: int
     last_assessment: date
     first_seen: date

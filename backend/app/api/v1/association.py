@@ -25,7 +25,9 @@ def get_association_summary(period: Annotated[DateRange, Depends(date_range)]):
 @router.get("/rules", response_model=RuleListResponse)
 def get_rules(
     page: Annotated[int, Query(ge=1)] = 1,
-    page_size: Annotated[int, Query(ge=1, le=2000, description="Up to 2000 so charts can draw every matching rule")] = 25,
+    page_size: Annotated[
+        int, Query(ge=1, le=2000, description="Up to 2000 so charts can draw every matching rule")
+    ] = 25,
     rule_set: Literal["all", "filtered", "distinct", "top", "scoring"] = "filtered",
     min_support: Annotated[float, Query(ge=0, le=1)] = 0.0,
     min_confidence: Annotated[float, Query(ge=0, le=1)] = 0.0,

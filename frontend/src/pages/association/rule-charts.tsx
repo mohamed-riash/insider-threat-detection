@@ -116,7 +116,7 @@ export function SupportConfidenceCard({ rules, loading, onOpen }: RuleChartProps
               </ResponsiveContainer>
             </div>
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-400">
-              {[...STRENGTH_ORDER].reverse().map((strength) => (
+              {STRENGTH_ORDER.toReversed().map((strength) => (
                 <span key={strength} className="inline-flex items-center gap-1.5">
                   <span className="size-2.5 rounded-full" style={{ backgroundColor: STRENGTH_COLORS[strength] }} aria-hidden />
                   {strength} ({strength === "Strong" ? "lift ≥ 5" : strength === "Moderate" ? "lift 2–5" : "lift < 2"}) ·{" "}

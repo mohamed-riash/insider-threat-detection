@@ -143,7 +143,7 @@ function HourlyCard({ hourly }: { hourly: NonNullable<ActivityResponse["hourly"]
                         {String(label).padStart(2, "0")}:00 – {String(label).padStart(2, "0")}:59
                       </p>
                       {SOURCES.map((source) => {
-                        const value = (payload[0]?.payload as Record<string, number>)[source] ?? 0;
+                        const value = (payload[0]?.payload as Record<string, number> | undefined)?.[source] ?? 0;
                         return (
                           <p key={source} className="mt-1 flex items-center gap-2">
                             <span className="h-0.5 w-3 rounded-full" style={{ backgroundColor: SOURCE_META[source].color }} aria-hidden />

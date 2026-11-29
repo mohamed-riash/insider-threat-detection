@@ -90,9 +90,7 @@ def association_summary(start: date | None, end: date | None) -> dict:
             for row in data_service.rules_funnel().itertuples(index=False)
         ],
         "top_rules": records(rules[rules["is_top"]].sort_values("lift", ascending=False), RULE_COLUMNS),
-        "themes": [
-            {"theme": theme, "rules": int(count)} for theme, count in rules["theme"].value_counts().items()
-        ],
+        "themes": [{"theme": theme, "rules": int(count)} for theme, count in rules["theme"].value_counts().items()],
         "strengths": [
             {"strength": strength, "rules": int(rules["strength"].eq(strength).sum())}
             for strength in ("Strong", "Moderate", "Weak")

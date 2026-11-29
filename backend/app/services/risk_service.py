@@ -10,11 +10,13 @@ from app.services.common import (
     days_in_period,
     level_distribution,
     paginate,
+    period_user_peaks,
     records,
 )
 
 USER_SORT_COLUMNS = {
     "risk_score": "user_risk_score",
+    "peak_date": "peak_date",
     "user_id": "user_id",
     "anomaly_days": "anomaly_days",
     "high_risk_days": "high_risk_days",
@@ -31,7 +33,6 @@ SCORE_BINS = np.arange(0, 105, 5)
 def filter_users(
     risk_levels: list[str] | None = None,
     search: str | None = None,
-    score_source: str | None = None,
     cluster_id: int | None = None,
     sort_by: str = "risk_score",
     sort_dir: str = "desc",
@@ -41,8 +42,6 @@ def filter_users(
         frame = frame[frame["user_risk_level"].isin(risk_levels)]
     if search:
         frame = frame[frame["user_id"].str.contains(search.strip().upper(), regex=False)]
-    if score_source:
-        frame = frame[frame["score_source"] == score_source]
     if cluster_id is not None:
         frame = frame[frame["cluster_id"] == cluster_id]
     column = USER_SORT_COLUMNS[sort_by]
@@ -57,28 +56,24 @@ def list_users(page: int, page_size: int, **filters) -> dict:
 
 def risk_summary(start: date | None, end: date | None) -> dict:
     period, period_info = days_in_period(start, end)
-    users = data_service.users()
-    user_count = len(users)
+    peaks = period_user_peaks(period)
 
-    histogram_counts, edges = np.histogram(users["user_risk_score"].clip(0, 100), bins=SCORE_BINS)
-    flagged_users = (
-        period[period["risk_level"].isin(["High", "Critical"])]["user_id"].nunique() if len(period) else 0
-    )
+    histogram_counts, edges = np.histogram(peaks["peak_score"].clip(0, 100), bins=SCORE_BINS)
+    flagged_users = period[period["risk_level"].isin(["High", "Critical"])]["user_id"].nunique()
 
     return {
         "period": period_info,
         "kpis": {
-            "assessed_users": user_count,
-            "average_user_score": float(users["user_risk_score"].mean()),
-            "high_risk_users": int((users["user_risk_level"] == "High").sum()),
-            "critical_risk_users": int((users["user_risk_level"] == "Critical").sum()),
-            "historical_score_users": int((users["score_source"] == "historical").sum()),
+            "assessed_users": len(peaks),
+            "average_user_score": float(peaks["peak_score"].mean()) if len(peaks) else None,
+            "high_risk_users": int((peaks["peak_level"] == "High").sum()),
+            "critical_risk_users": int((peaks["peak_level"] == "Critical").sum()),
             "users_with_flagged_days": int(flagged_users),
             "high_risk_days": int((period["risk_level"] == "High").sum()),
             "critical_risk_days": int((period["risk_level"] == "Critical").sum()),
             "average_daily_risk": float(period["daily_risk_score"].mean()) if len(period) else None,
         },
-        "user_distribution": level_distribution(users["user_risk_level"]),
+        "user_distribution": level_distribution(peaks["peak_level"]),
         "day_distribution": level_distribution(period["risk_level"]),
         "score_histogram": [
             {"bin_start": float(edges[index]), "bin_end": float(edges[index + 1]), "users": int(count)}
@@ -101,7 +96,6 @@ def radar() -> dict:
                 "user_risk_level": "risk_level",
                 "cluster_id": "cluster_id",
                 "anomaly_days": "anomaly_days",
-                "score_source": "score_source",
             },
         )
     }

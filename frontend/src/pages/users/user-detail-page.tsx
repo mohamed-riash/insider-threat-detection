@@ -78,12 +78,12 @@ export function UserDetailPage() {
           <UserHeader profile={profile.data} />
           <KpiGrid label="User indicators" columns={6}>
             <KpiCard label="Average risk" value={formatScore(profile.data.kpis.average_risk)} icon={Gauge} hint="Mean daily score" />
-            <KpiCard label="Maximum risk" value={formatScore(profile.data.kpis.maximum_risk)} icon={TrendingUp} hint="Highest daily score" />
+            <KpiCard label="Peak risk" value={formatScore(profile.data.kpis.maximum_risk)} icon={TrendingUp} hint="Highest daily score = user score" />
             <KpiCard
               label="Recent risk"
               value={formatScore(profile.data.kpis.recent_risk)}
               icon={History}
-              hint={profile.data.kpis.recent_risk === null ? "No activity in the last 30 days" : "User score, last 30 days"}
+              hint={profile.data.kpis.recent_risk === null ? "No activity in the last 30 days" : "Peak daily score, last 30 days"}
             />
             <KpiCard
               label="Anomaly days"
@@ -164,7 +164,7 @@ function UserHeader({ profile }: { profile: UserProfile }) {
   return (
     <Card className="flex-row flex-wrap items-center gap-x-8 gap-y-4 p-5">
       <div>
-        <p className="kicker text-ink-500">Overall risk score</p>
+        <p className="kicker text-ink-500">User risk score (peak day)</p>
         <p className="tabular font-display text-[40px] leading-none text-ink-50">{formatScore(profile.risk_score)}</p>
       </div>
       <div className="flex flex-col gap-1">
@@ -173,7 +173,7 @@ function UserHeader({ profile }: { profile: UserProfile }) {
       </div>
       <dl className="tabular grid grid-cols-2 gap-x-8 gap-y-1 text-sm sm:grid-cols-4">
         <Meta label="Cluster" value={`Cluster ${profile.cluster_id}`} />
-        <Meta label="Score source" value={profile.score_source === "recent" ? "Recent 30 days" : "Historical"} />
+        <Meta label="Peak day" value={formatDay(profile.peak_date)} />
         <Meta label="First seen" value={formatDay(profile.first_seen)} />
         <Meta label="Last assessment" value={formatDay(profile.last_assessment)} />
       </dl>
@@ -215,7 +215,7 @@ function InvestigationTable({ userId, days, loading, stale, onView, exportParams
       (day) => (!levels.length || levels.includes(day.risk_level)) && (!anomaliesOnly || day.is_anomaly),
     );
     const factor = sort.dir === "asc" ? 1 : -1;
-    return [...filtered].sort((a, b) =>
+    return filtered.toSorted((a, b) =>
       sort.by === "risk_score" ? (a.risk_score - b.risk_score) * factor : a.date.localeCompare(b.date) * factor,
     );
   }, [days, levels, anomaliesOnly, sort]);

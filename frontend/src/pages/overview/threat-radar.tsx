@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { withSharedParams } from "@/components/layout/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -43,7 +43,7 @@ export function ThreatRadar({ users }: { users: RadarUser[] | undefined }) {
   const [active, setActive] = useState<Placed | null>(null);
 
   const { dots, clusters } = useMemo(() => {
-    const ids = [...new Set((users ?? []).map((user) => user.cluster_id))].sort((a, b) => a - b);
+    const ids = [...new Set((users ?? []).map((user) => user.cluster_id))].toSorted((a, b) => a - b);
     const slice = (Math.PI * 2) / Math.max(ids.length, 1);
     const placed: Placed[] = (users ?? []).map((user) => {
       const sector = ids.indexOf(user.cluster_id);
@@ -74,7 +74,7 @@ export function ThreatRadar({ users }: { users: RadarUser[] | undefined }) {
       <div className="relative">
         <div aria-hidden className="pointer-events-none absolute inset-[3%] overflow-hidden rounded-full motion-reduce:hidden">
           <div
-            className="absolute inset-0 animate-[spin_9s_linear_infinite]"
+            className="absolute inset-0 animate-[spin_9s_linear_infinite] will-change-transform"
             style={{ background: "conic-gradient(from 0deg, rgb(183 226 44 / 0.12), transparent 14%, transparent)" }}
           />
         </div>
@@ -132,39 +132,52 @@ export function ThreatRadar({ users }: { users: RadarUser[] | undefined }) {
             </g>
           ))}
 
-          {dots.map((dot) => {
-            const { color } = riskStyles[dot.risk_level];
-            const hot = dot.risk_level === "Critical";
-            return (
-              <g key={dot.user_id}>
-                {hot && (
-                  <circle
-                    cx={dot.x}
-                    cy={dot.y}
-                    r={dot.r}
-                    fill="none"
-                    stroke={color}
-                    className="origin-center animate-beacon [transform-box:fill-box] motion-reduce:hidden"
-                  />
-                )}
-                <circle
-                  cx={dot.x}
-                  cy={dot.y}
-                  r={active?.user_id === dot.user_id ? dot.r + 2 : dot.r}
-                  fill={color}
-                  fillOpacity={dot.risk_level === "Low" ? 0.45 : 0.9}
-                  stroke={active?.user_id === dot.user_id ? "var(--color-ink-50)" : "none"}
-                  className="cursor-pointer transition-[r]"
-                  onPointerEnter={() => setActive(dot)}
-                  onClick={() => navigate(withSharedParams(`/users/${dot.user_id}`, search))}
-                >
-                  <title>{`${dot.user_id}: ${dot.risk_level}, score ${formatScore(dot.risk_score)}`}</title>
-                </circle>
-              </g>
-            );
-          })}
+          {/* One delegated handler for all dots; the dots themselves never re-render on hover. */}
+          <g
+            className="cursor-pointer"
+            onPointerOver={(event) => {
+              const index = (event.target as SVGElement).dataset.index;
+              if (index !== undefined) setActive(dots[Number(index)] ?? null);
+            }}
+            onClick={(event) => {
+              const index = (event.target as SVGElement).dataset.index;
+              const dot = index === undefined ? undefined : dots[Number(index)];
+              if (dot) navigate(withSharedParams(`/users/${dot.user_id}`, search));
+            }}
+          >
+            <RadarDots dots={dots} />
+          </g>
+          {active && (
+            <circle
+              cx={active.x}
+              cy={active.y}
+              r={active.r + 2}
+              fill={riskStyles[active.risk_level].color}
+              stroke="var(--color-ink-50)"
+              className="pointer-events-none"
+            />
+          )}
           <circle cx={CENTER} cy={CENTER} r={2} fill="var(--color-ink-50)" />
         </svg>
+
+        {/* Critical beacons are HTML, not SVG, so the GPU animates them without repainting the 1,000 dots each frame. */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 motion-reduce:hidden">
+          {dots
+            .filter((dot) => dot.risk_level === "Critical")
+            .map((dot) => (
+              <span
+                key={dot.user_id}
+                className="absolute animate-beacon rounded-full border will-change-transform"
+                style={{
+                  left: `${((dot.x - dot.r) / SIZE) * 100}%`,
+                  top: `${((dot.y - dot.r) / SIZE) * 100}%`,
+                  width: `${((dot.r * 2) / SIZE) * 100}%`,
+                  height: `${((dot.r * 2) / SIZE) * 100}%`,
+                  borderColor: riskStyles.Critical.color,
+                }}
+              />
+            ))}
+        </div>
 
         {active && (
           <div
@@ -187,7 +200,7 @@ export function ThreatRadar({ users }: { users: RadarUser[] | undefined }) {
       </div>
 
       <figcaption className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-xs text-ink-400">
-        {[...RISK_LEVELS].reverse().map((level) => {
+        {RISK_LEVELS.toReversed().map((level) => {
           const { icon: Icon, color } = riskStyles[level];
           return (
             <span key={level} className="inline-flex items-center gap-1.5">
@@ -201,3 +214,17 @@ export function ThreatRadar({ users }: { users: RadarUser[] | undefined }) {
     </figure>
   );
 }
+
+const RadarDots = memo(function RadarDots({ dots }: { dots: Placed[] }) {
+  return dots.map((dot, index) => (
+    <circle
+      key={dot.user_id}
+      data-index={index}
+      cx={dot.x}
+      cy={dot.y}
+      r={dot.r}
+      fill={riskStyles[dot.risk_level].color}
+      fillOpacity={dot.risk_level === "Low" ? 0.45 : 0.9}
+    />
+  ));
+});

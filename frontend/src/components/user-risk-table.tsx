@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { createColumnHelper } from "@tanstack/react-table";
-import { History } from "lucide-react";
 import { useUserList } from "@/api/queries";
 import { DataTable, tableFeatureSet, type SortState } from "@/components/data-table";
 import { ExportButton } from "@/components/export-button";
@@ -14,10 +13,11 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { useUrlParams } from "@/hooks/use-url-params";
 import { formatDay, formatInteger, formatScore } from "@/lib/format";
 import { RISK_LEVELS } from "@/lib/risk";
-import type { RiskLevel, ScoreSource, UserRiskRow, UserSort } from "@/types/api";
+import type { RiskLevel, UserRiskRow, UserSort } from "@/types/api";
 
 const USER_SORTS: UserSort[] = [
   "risk_score",
+  "peak_date",
   "user_id",
   "anomaly_days",
   "high_risk_days",
@@ -45,7 +45,6 @@ export function UserRiskTable({ title, description, defaultSort }: UserRiskTable
 
   const riskLevels = url.getList("risk_level", RISK_LEVELS);
   const search = url.getString("search");
-  const scoreSource = url.getChoice<ScoreSource | "">("score_source", ["recent", "historical"], "");
   const cluster = url.getChoice<(typeof CLUSTERS)[number] | "">("cluster_id", CLUSTERS, "");
   const sort: SortState & { by: UserSort } = {
     by: url.getChoice("sort_by", USER_SORTS, defaultSort.by),
@@ -56,7 +55,6 @@ export function UserRiskTable({ title, description, defaultSort }: UserRiskTable
   const filters = {
     risk_level: riskLevels.length ? riskLevels : undefined,
     search,
-    score_source: scoreSource || undefined,
     cluster_id: cluster === "" ? undefined : Number(cluster),
   };
   const query = useUserList({ page, page_size: PAGE_SIZE, sort_by: sort.by, sort_dir: sort.dir, ...filters });
@@ -67,20 +65,13 @@ export function UserRiskTable({ title, description, defaultSort }: UserRiskTable
         header: "User ID",
         meta: { sortKey: "user_id" },
         cell: (info) => (
-          <span className="inline-flex items-center gap-2">
-            <Link
-              to={withSharedParams(`/users/${info.getValue()}`, locationSearch)}
-              onClick={(event) => event.stopPropagation()}
-              className="font-mono text-ink-100 hover:text-signal-300"
-            >
-              {info.getValue()}
-            </Link>
-            {info.row.original.score_source === "historical" && (
-              <span title="No activity in the last 30 days, so this is the historical score" className="text-ink-500">
-                <History className="size-3.5" aria-label="Historical score" />
-              </span>
-            )}
-          </span>
+          <Link
+            to={withSharedParams(`/users/${info.getValue()}`, locationSearch)}
+            onClick={(event) => event.stopPropagation()}
+            className="font-mono text-ink-100 hover:text-signal-300"
+          >
+            {info.getValue()}
+          </Link>
         ),
       }),
       column.accessor("risk_score", {
@@ -91,6 +82,11 @@ export function UserRiskTable({ title, description, defaultSort }: UserRiskTable
       column.accessor("risk_level", {
         header: "Risk level",
         cell: (info) => <RiskBadge level={info.getValue()} />,
+      }),
+      column.accessor("peak_date", {
+        header: "Peak day",
+        meta: { sortKey: "peak_date", align: "right", className: "text-ink-400" },
+        cell: (info) => formatDay(info.getValue()),
       }),
       column.accessor("anomaly_days", {
         header: "Anomaly days",
@@ -153,16 +149,6 @@ export function UserRiskTable({ title, description, defaultSort }: UserRiskTable
           options={RISK_LEVELS.map((level) => ({ value: level, label: level }))}
           selected={riskLevels}
           onChange={(selected) => url.update({ risk_level: selected })}
-        />
-        <SelectField<ScoreSource>
-          label="Score"
-          value={scoreSource}
-          onChange={(value) => url.update({ score_source: value })}
-          placeholder="Any source"
-          options={[
-            { value: "recent", label: "Recent (last 30 days)" },
-            { value: "historical", label: "Historical only" },
-          ]}
         />
         <SelectField<(typeof CLUSTERS)[number]>
           label="Cluster"

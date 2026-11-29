@@ -1,5 +1,4 @@
 import { Link, useLocation } from "react-router";
-import { History } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { RiskBadge } from "@/components/risk-badge";
 import { withSharedParams } from "@/components/layout/navigation";
@@ -54,14 +53,6 @@ export function TopRiskUsersCard({ users }: TopRiskUsersCardProps) {
                     >
                       {user.user_id}
                     </Link>
-                    {user.score_source === "historical" && (
-                      <span
-                        title="No activity in the last 30 days, so this is the historical score"
-                        className="ml-2 inline-flex translate-y-0.5 text-ink-500"
-                      >
-                        <History className="size-3.5" aria-label="Historical score" />
-                      </span>
-                    )}
                   </td>
                   <td className="px-3 py-2.5">
                     <div className="flex items-center gap-2.5">

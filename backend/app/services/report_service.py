@@ -1,6 +1,6 @@
 import io
 import logging
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 import pandas as pd
 
@@ -51,7 +51,7 @@ def report_summary(start: date | None, end: date | None) -> dict:
     top_users = data_service.users().sort_values("user_risk_score", ascending=False).head(15)
 
     return {
-        "generated_at": datetime.now(timezone.utc),
+        "generated_at": datetime.now(UTC),
         "period": risk["period"],
         "risk": {
             "kpis": risk["kpis"],
@@ -62,9 +62,7 @@ def report_summary(start: date | None, end: date | None) -> dict:
         "top_users": records(top_users, USER_ROW_COLUMNS),
         "top_days": records(flagged_days.head(15), ALERT_COLUMNS),
         "anomalies": {"kpis": anomalies["kpis"], "top_users": anomalies["top_users"]},
-        "clusters": [
-            {key: row[key] for key in CLUSTER_EXPORT_COLUMNS} for row in clusters["clusters"]
-        ],
+        "clusters": [{key: row[key] for key in CLUSTER_EXPORT_COLUMNS} for row in clusters["clusters"]],
         "clustering_evaluation": clusters["evaluation"],
         "association": {
             "counts": association["counts"],
@@ -80,7 +78,6 @@ def _export_frame(dataset: str, start: date | None, end: date | None, filters: d
         frame = risk_service.filter_users(
             risk_levels=filters.get("risk_levels"),
             search=filters.get("search"),
-            score_source=filters.get("score_source"),
             cluster_id=filters.get("cluster_id"),
         )
         return frame[list(USER_ROW_COLUMNS)].rename(columns=USER_ROW_COLUMNS)
@@ -129,12 +126,13 @@ def export_csv(dataset: str, start: date | None, end: date | None, filters: dict
     frame = _export_frame(dataset, start, end, filters)
     if "date" in frame.columns:
         frame = frame.assign(date=frame["date"].dt.strftime("%Y-%m-%d"))
-    if "last_assessment" in frame.columns:
-        frame = frame.assign(last_assessment=frame["last_assessment"].dt.strftime("%Y-%m-%d"))
+    for column in ("last_assessment", "peak_date"):
+        if column in frame.columns:
+            frame[column] = frame[column].dt.strftime("%Y-%m-%d")
 
     buffer = io.StringIO()
     frame.to_csv(buffer, index=False, lineterminator="\n")
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%d")
+    stamp = datetime.now(UTC).strftime("%Y%m%d")
     filename = f"insider-threat-{dataset}-{stamp}.csv"
     logger.info("export dataset=%s rows=%d filters=%s start=%s end=%s", dataset, len(frame), filters, start, end)
     return buffer.getvalue(), filename

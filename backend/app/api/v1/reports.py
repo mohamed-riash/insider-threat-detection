@@ -21,7 +21,6 @@ def export(
     period: Annotated[DateRange, Depends(date_range)],
     risk_level: Annotated[list[RiskLevelParam] | None, Query()] = None,
     search: SearchParam = None,
-    score_source: Annotated[Literal["recent", "historical"] | None, Query()] = None,
     cluster_id: Annotated[int | None, Query(ge=0)] = None,
     rule_set: Literal["all", "filtered", "distinct", "top", "scoring"] | None = None,
     min_support: Annotated[float | None, Query(ge=0, le=1)] = None,
@@ -34,7 +33,6 @@ def export(
     filters = {
         "risk_levels": risk_level,
         "search": search,
-        "score_source": score_source,
         "cluster_id": cluster_id,
         "rule_set": rule_set,
         "min_support": min_support,

@@ -1,6 +1,7 @@
 import {
   Activity,
   ChartColumn,
+  CircleCheckBig,
   FileChartColumn,
   GitBranch,
   LayoutDashboard,
@@ -78,6 +79,14 @@ export const NAV_ITEMS: NavItem[] = [
   },
   {
     number: "08",
+    label: "Model Evaluation",
+    short: "Evaluation",
+    path: "/evaluation",
+    icon: CircleCheckBig,
+    description: "How well the scores rank the 70 known insiders in CERT r4.2, scenario by scenario.",
+  },
+  {
+    number: "09",
     label: "Reports",
     short: "Reports",
     path: "/reports",

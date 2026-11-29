@@ -5,6 +5,7 @@ import { useHealth, useOverview } from "@/api/queries";
 import { NAV_ITEMS, withSharedParams } from "@/components/layout/navigation";
 import { formatDay, formatScore } from "@/lib/format";
 import { riskStyles } from "@/lib/risk";
+import { prefetchRoute } from "@/lib/route-loaders";
 import { cn } from "@/lib/utils";
 
 interface MastheadProps {
@@ -17,13 +18,14 @@ export function Masthead({ onOpenCommand }: MastheadProps) {
   const online = health.isSuccess;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-ink-100/10 bg-canvas/88 backdrop-blur-md print:hidden">
+    // Solid background, not backdrop-blur: the blur is recomputed every scroll frame and every ticker frame.
+    <header className="sticky top-0 z-30 border-b border-ink-100/10 bg-canvas/97 print:hidden">
       <div className="mx-auto flex h-14 max-w-375 items-center gap-4 px-4 sm:px-6 lg:px-8">
-        <Link to={withSharedParams("/dashboard", search)} className="group flex shrink-0 items-center gap-2.5" aria-label="Insider Threat Desk, home">
+        <Link to={withSharedParams("/dashboard", search)} className="group flex shrink-0 items-center gap-2.5" aria-label="Insider Threat Detection, home">
           <Mark />
           <span className="flex items-baseline gap-2">
             <span className="font-display text-[22px] leading-none text-ink-50">Insider Threat</span>
-            <span className="kicker hidden text-accent sm:inline">Desk</span>
+            <span className="kicker hidden text-accent sm:inline">Detection</span>
           </span>
         </Link>
 
@@ -103,6 +105,8 @@ function IndexNav() {
           <li key={item.path} className="shrink-0">
             <NavLink
               to={withSharedParams(item.path, search)}
+              onPointerEnter={() => prefetchRoute(item.path)}
+              onFocus={() => prefetchRoute(item.path)}
               className={({ isActive }) =>
                 cn(
                   "group relative flex h-10 items-center gap-2 px-3 text-[13px] transition-colors",
@@ -139,7 +143,8 @@ function Wire() {
   const { search } = useLocation();
   const { data } = useOverview({});
   const alerts = data?.recent_alerts ?? [];
-  if (alerts.length === 0) return null;
+  // The bar keeps its height while the alerts load, so the page below never jumps down.
+  if (alerts.length === 0) return <div className="h-8 border-t border-ink-100/6 bg-ink-950/60" aria-hidden />;
 
   const items = [...alerts, ...alerts];
   return (
@@ -152,7 +157,7 @@ function Wire() {
         Wire
       </p>
       <div className="group relative min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_4%,black_96%,transparent)]">
-        <ul className="flex w-max animate-ticker group-hover:[animation-play-state:paused] motion-reduce:animate-none">
+        <ul className="flex w-max animate-ticker will-change-transform group-hover:[animation-play-state:paused] motion-reduce:animate-none">
           {items.map((alert, index) => (
             <li key={`${alert.user_id}-${alert.date}-${index}`} aria-hidden={index >= alerts.length || undefined}>
               <Link

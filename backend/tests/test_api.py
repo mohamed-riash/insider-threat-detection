@@ -2,6 +2,7 @@
 
 Run from the backend folder:  python -m pytest
 """
+
 import csv
 import io
 from collections import Counter
@@ -64,6 +65,17 @@ def test_period_filter(client, daily):
     assert body["period"]["start_date"] == "2011-04-18"
 
 
+def test_user_kpis_follow_the_period(client):
+    """User counts use each user's peak day inside the period, like the day counts do."""
+    scores = pd.read_csv(config.DAILY_RISK_FILE, usecols=["user", "date_only", "daily_risk_score"])
+    window = scores[scores["date_only"].between("2010-06-01", "2010-06-30")]
+    peaks = window.groupby("user")["daily_risk_score"].max()
+    body = get(client, "/api/v1/risk/summary", start_date="2010-06-01", end_date="2010-06-30")
+    assert body["kpis"]["assessed_users"] == len(peaks)
+    assert body["kpis"]["critical_risk_users"] == int((peaks >= 75).sum())
+    assert body["kpis"]["high_risk_users"] == int(peaks.between(50, 75, inclusive="left").sum())
+
+
 @pytest.mark.parametrize(
     "params",
     [
@@ -95,8 +107,9 @@ def test_risk_users_filters_and_sorting(client, users):
     body = get(client, "/api/v1/risk/users", search="dlm", page_size=50)
     assert body["items"] and all("DLM" in item["user_id"] for item in body["items"])
 
-    body = get(client, "/api/v1/risk/users", score_source="historical", page_size=1)
-    assert body["pagination"]["total"] == int((users["score_source"] == "historical").sum())
+    body = get(client, "/api/v1/risk/users", sort_by="peak_date", sort_dir="asc", page_size=200)
+    dates = [item["peak_date"] for item in body["items"]]
+    assert dates == sorted(dates)
 
 
 def test_users_list_paginates(client, users):
@@ -204,6 +217,24 @@ def test_report_and_export(client, users):
         response = client.get("/api/v1/reports/export", params={"dataset": dataset, "start_date": "2011-05-01"})
         assert response.status_code == 200, dataset
     assert client.get("/api/v1/reports/export", params={"dataset": "secrets"}).status_code == 422
+
+
+def test_user_score_is_the_peak_day(users, daily):
+    scores = pd.read_csv(config.DAILY_RISK_FILE, usecols=["user", "daily_risk_score"])
+    peaks = scores.groupby("user")["daily_risk_score"].max()
+    assert users.set_index("user")["user_risk_score"].sub(peaks).abs().max() < 1e-9
+
+
+def test_evaluation(client, users):
+    body = get(client, "/api/v1/evaluation")
+    assert body["insiders"] == 70
+    assert len(body["insider_ranking"]) == 70
+    assert sum(row["insiders"] for row in body["by_scenario"]) == 70
+    assert sum(row["insiders"] for row in body["user_level"]["by_risk_level"]) == 70
+    assert {row["scenario"] for row in body["by_scenario"]} == {1, 2, 3}
+    ranks = [row["rank"] for row in body["insider_ranking"]]
+    assert ranks == sorted(ranks)
+    assert 0.5 < body["user_level"]["roc_auc"] <= 1
 
 
 def test_radar(client, users):

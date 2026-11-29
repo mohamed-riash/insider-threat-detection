@@ -1,356 +1,244 @@
 <div align="center">
 
-# 🛡️ Insider Threat Detection & Behavioral Analysis System
+# Insider Threat Detection & Behavioral Analysis
 
-**A Behavioral Data Mining system for discovering unusual user activity, identifying behavioral patterns, and supporting evidence-based security investigation.**
+**Behavioural data mining on the CERT r4.2 insider threat dataset, with an investigation dashboard built in React.**
 
-![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)
-![Pandas](https://img.shields.io/badge/Data-Pandas%20%7C%20NumPy-150458)
-![Scikit-learn](https://img.shields.io/badge/ML-Scikit--learn-F7931E?logo=scikitlearn&logoColor=white)
-![React](https://img.shields.io/badge/Dashboard-React%20%7C%20FastAPI-22D3EE?logo=react&logoColor=white)
-![Status](https://img.shields.io/badge/Status-In%20Development-orange)
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-K--Means%20%7C%20Isolation%20Forest-F7931E?logo=scikitlearn&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?logo=fastapi&logoColor=white)
 
 </div>
 
----
+The system turns about 4.3 million logon, USB, file and email events into one behavioural profile per user per day.
+It analyses those profiles with three unsupervised methods (K-Means, Isolation Forest and Apriori) plus a robust
+deviation score, and combines the results into an explainable 0-100 risk score. Analysts explore the results in a
+**React + TypeScript dashboard** served by a **FastAPI** backend.
 
-## 📌 Overview
+> A high score means "look at this person's evidence first". It is not a probability and not proof of
+> wrongdoing. See [Responsible use](#responsible-use).
 
-The **Insider Threat Detection & Behavioral Analysis System** is a data-mining project that analyzes user activity logs to identify unusual behavioral patterns and present analytical findings through an interactive dashboard.
+## Results
 
-Rather than labeling a person as malicious based on a single event, the system examines behavioral evidence, such as activity outside normal hours, unusual file activity, removable-device usage, and external communication—where the selected dataset provides the required information.
+Every model is unsupervised. The 70 known insiders in CERT r4.2 are used **only** to measure how well the scores
+rank people and days ([evaluation report](reports/evaluation_report.md)).
 
-The project is intended to support investigation and analysis. A high behavioral-risk score is an indicator for review, **not proof of malicious intent or a probability that a person committed wrongdoing**.
+| Measure | Result | Random ranking |
+| --- | ---: | ---: |
+| User ranking ROC AUC | **0.89** | 0.50 |
+| Insiders among the 50 highest-scoring users | **19 of 70** | about 3.5 |
+| Insiders among the 100 highest-scoring users | **30 of 70** | 7 |
+| Insiders rated High or Critical | **43 of 70** | |
+| Incident-day ROC AUC (330,452 user-days) | **0.79** | 0.50 |
 
-## 🎯 Project Objectives
+| Scenario (r4.2) | Insiders | Median rank of 1,000 | In top 100 |
+| --- | ---: | ---: | ---: |
+| 1. After-hours USB use and upload to wikileaks.org | 30 | 54 | 24 |
+| 2. Job hunting, then copying data to a thumb drive | 30 | 202 | 2 |
+| 3. Administrator plants a keylogger and sends a mass email | 10 | 184 | 4 |
 
-- Understand and preprocess the selected CERT Insider Threat Dataset release.
-- Explore user activity through statistical analysis and visualizations.
-- Transform raw event logs into daily user behavioral profiles.
-- Group similar behavioral profiles using clustering.
-- Identify unusual observations using anomaly detection.
-- Discover frequently co-occurring activities using association rules.
-- Combine analytical outputs into an explainable, project-defined behavioral risk score.
-- Present findings in an interactive web dashboard (React + FastAPI).
-
-## 🏗️ System Architecture
+## Architecture
 
 ```text
-                  CERT Insider Threat Dataset
-                              │
-                              ▼
-                    Data Understanding
-                              │
-                              ▼
-                  Cleaning & Preprocessing
-                              │
-                              ▼
-                    Exploratory Data Analysis
-                              │
-                              ▼
-                    Feature Engineering
-                              │
-                              ▼
-                 User-Day Behavioral Dataset
-                              │
-             ┌────────────────┼────────────────┐
-             ▼                ▼                ▼
-         Clustering     Anomaly Detection   Association
-          (K-Means)    (Isolation Forest)     Rules
-             │                │             (Apriori)
-             └────────────────┼────────────────┘
-                              ▼
-                       Risk Analysis
-                              │
-                              ▼
-                     Results & Reports
-                              │
-                              ▼
-             FastAPI  →  React Dashboard
+ CERT r4.2 raw logs (data/raw, not committed)
+        │
+        ▼
+ clean ──► features ──┬──► clustering   (K-Means, K = 8)
+                      ├──► anomaly      (Isolation Forest)
+                      └──► association  (Apriori rules → day evidence)
+                                 │
+                                 ▼
+                integrate ──► risk (behavioural deviation + hybrid score) ──► evaluate
+                                 │
+                                 ▼
+                    results/  (CSV and JSON, committed through Git LFS)
+                                 │
+                                 ▼
+                 FastAPI backend (/api/v1) ──► React dashboard
 ```
 
-The analysis modules share a common behavioral dataset and agreed output schemas so their results can be integrated consistently.
+The pipeline in `src/insider_threat` is the single source of truth: one command rebuilds every file in
+`results/`. The notebooks are the development record of each method, and the ones whose logic changed call the
+same package functions.
 
-## 🧰 Technology Stack
-
-| Area | Technology | Purpose |
-|---|---|---|
-| Programming | Python | Main project language |
-| Data processing | Pandas, NumPy | Loading, cleaning, aggregation, and feature creation |
-| Exploratory analysis | Matplotlib, Seaborn | Statistical charts and data exploration |
-| Machine learning | Scikit-learn | Preprocessing, clustering, anomaly detection, and evaluation |
-| Clustering | K-Means | Grouping similar behavioral profiles |
-| Dimensionality reduction | PCA | Projecting feature data for visualization |
-| Anomaly detection | Isolation Forest | Identifying unusual user-day observations |
-| Association rule mining | mlxtend, Apriori | Discovering co-occurring behavioral activities |
-| Dashboard | React, Vite, TypeScript, Tailwind CSS, Recharts, Plotly | Interactive presentation of analytical results |
-| API | FastAPI, Pydantic | Serves the analysis results to the dashboard |
-| Development | Jupyter Notebook, VS Code | Analysis and implementation |
-| Version control | Git, GitHub | Collaboration and source control |
-
-## 🔎 Analysis Modules
-
-### 1. Data Understanding & Preprocessing
-
-- Inspect the selected dataset release, files, columns, timestamps, and available labels.
-- Examine missing values, duplicate records, inconsistent values, and data types.
-- Document cleaning decisions instead of applying transformations blindly.
-- Keep the raw source data unchanged.
-
-### 2. Exploratory Data Analysis (EDA)
-
-- Summarize users, events, and activity over time.
-- Explore distributions and relationships between available activity types.
-- Visualize trends and potential outliers.
-- Record findings and limitations in an EDA report.
-
-### 3. Feature Engineering
-
-The planned analysis unit is a **User-Day Behavioral Profile**: one row per user per date. Raw events are aggregated into features where the chosen dataset supports them.
-
-Potential features include:
-
-- **Login behavior:** login counts, after-hours activity, weekend activity, and failed logins if available.
-- **File behavior:** file activity counts and relevant copy/delete indicators if available.
-- **Removable-device behavior:** device usage and related file activity if available.
-- **Email behavior:** email counts, external recipients, and attachments if available.
-- **Web behavior:** website activity and external-site indicators if available.
-- **Session behavior:** session counts or duration when the available logs support reliable calculation.
-
-The final feature list must be confirmed against the selected CERT release and its actual schema. Features must not be fabricated when the source data does not contain the required information.
-
-### 4. Clustering — K-Means
-
-- Scale appropriate numerical features.
-- Compare candidate values of *K* using methods such as the Elbow Method and Silhouette Score.
-- Inspect cluster profiles before assigning descriptive names.
-- Use PCA to project data into two dimensions when useful for visualization.
-
-A cluster represents similarity in the selected features; it does not automatically mean that its members are normal or malicious.
-
-### 5. Anomaly Detection — Isolation Forest
-
-- Fit an Isolation Forest model to the selected behavioral features.
-- Produce anomaly-related scores and labels.
-- Choose and document a thresholding strategy.
-- Review detected observations using their underlying behavioral features.
-
-An anomaly means that an observation differs from the model's learned patterns. It is not, by itself, evidence of an insider threat.
-
-### 6. Association Rule Mining — Apriori
-
-- Convert suitable behavioral records into transactions.
-- Discover frequent itemsets and association rules.
-- Report **support**, **confidence**, and **lift**.
-- Interpret rules as co-occurrence patterns, not as proof of causation or malicious activity.
-
-### 7. Risk Analysis
-
-The project may combine anomaly evidence, selected behavioral indicators, and relevant association-rule evidence into a **project-defined score from 0 to 100**.
-
-The scoring formula, feature contributions, thresholds, and weights must be documented and reviewed. The score is not a calibrated probability of maliciousness and must not be used as the sole basis for decisions about a person.
-
-## 📊 Dashboard
-
-| Page | Content |
-|---|---|
-| **Overview** | Summary metrics, activity timeline, risk distribution, recent alerts and top risk users |
-| **Risk Monitoring** | User risk ranking with filters, level distributions, score histogram and trend |
-| **User Investigation** | Per-user history, risk components, behaviour comparison and day-level evidence |
-| **Anomaly Detection** | Score distribution, anomaly timeline, anomaly vs risk, and every flagged day |
-| **Behavioral Clustering** | Elbow and silhouette curves, PCA projection, feature heatmap and cluster profiles |
-| **Association Rules** | Rule funnel, support vs confidence, lift comparison, itemsets and matching days |
-| **Behavioral Analytics** | Activity over time, hourly and weekday patterns, feature distributions |
-| **Reports** | Printable summary report and CSV exports |
-
-The dashboard displays only metrics and results generated by the pipeline.
-
-## 📂 Project Structure
+## Repository structure
 
 ```text
 insider-threat-detection/
-├── data/
-│   ├── raw/                 # Original dataset files (not committed)
-│   ├── cleaned/             # Cleaned data files (not committed)
-│   ├── processed/           # Other processed data
-│   ├── features/             # User-Day behavioral features
-│   └── README.md
-├── notebooks/                # Exploratory analysis and experiments
-├── src/
-│   ├── preprocessing/        # Data loading and cleaning
-│   ├── features/              # Feature engineering
-│   ├── clustering/            # K-Means and cluster prediction
-│   ├── anomaly/               # Isolation Forest and risk scoring
-│   ├── association/           # Apriori and association rules
-│   ├── evaluation/            # Evaluation utilities
-│   └── pipeline.py            # Pipeline integration point
-├── models/                    # Saved trained models (when applicable)
-├── results/
-│   ├── clustering/
-│   ├── anomaly/
-│   ├── association/
-│   ├── analytics/
-│   └── risk/
-├── backend/                   # FastAPI service that serves the results
-│   ├── app/                   # api/, schemas/, services/, core/
-│   └── tests/
-├── frontend/                  # React dashboard (Vite + TypeScript)
-│   └── src/                   # pages/, components/, api/, lib/
-├── scripts/                   # Small helpers that produce result files
-├── reports/                   # Methodology, findings, and figures
-├── tests/                     # Automated tests
-├── main.py
-├── requirements.txt
-├── .gitignore
-└── README.md
+├── src/insider_threat/          Analysis package (the reproducible pipeline)
+│   ├── config.py                Paths, feature lists and every tunable parameter
+│   ├── pipeline.py              Command-line entry point: python -m insider_threat
+│   ├── data/cleaning.py         Validation and cleaning of the raw logs
+│   ├── features/                User-day feature engineering, hourly activity profile
+│   ├── models/                  clustering.py, anomaly.py, association.py
+│   ├── risk/                    integration.py, deviation.py, scoring.py
+│   └── evaluation/              Ground-truth labels and ranking metrics
+├── tests/                       Unit tests for the package (synthetic data)
+├── notebooks/                   01-12: one notebook per analysis step
+├── backend/                     FastAPI service that serves results/
+│   ├── app/                     api/v1, schemas, services, core
+│   └── tests/                   API tests against the committed results
+├── frontend/                    React 19 + TypeScript + Vite dashboard
+│   └── src/                     pages/, components/, api/, hooks/, lib/, types/
+├── results/                     Pipeline outputs read by the API (Git LFS)
+│   ├── clustering/  anomaly/  association/  risk/  evaluation/  analytics/
+├── reports/                     Methodology, EDA, evaluation and final reports
+├── data/                        raw/, cleaned/, features/ (not committed, see data/README.md)
+├── models/                      Fitted models (rebuilt by the pipeline, not committed)
+├── .github/workflows/ci.yml     Lint and tests for the package, API and dashboard
+├── pyproject.toml               Package metadata, dependencies, ruff and pytest settings
+└── requirements.txt             Installs the package with its notebook and dev extras
 ```
 
-## ⚙️ Installation & Setup
+## Getting started
 
 ### Prerequisites
 
-- Python 3.x
-- Git (recommended)
-- The selected CERT dataset release, obtained and used according to its applicable terms
+* Python 3.11 or newer
+* Node.js 20 or newer
+* [Git LFS](https://git-lfs.com) (the result files are stored with it)
 
-### 1. Clone the repository
+### 1. Clone and install
 
 ```bash
-git clone <https://github.com/mohamed-riash/insider-threat-detection.git>
+git lfs install
+git clone https://github.com/mohamed-riash/insider-threat-detection.git
 cd insider-threat-detection
-```
 
-If you already have the project folder, open that folder in VS Code and continue with the next steps.
-
-### 2. Create a virtual environment
-
-```powershell
 python -m venv .venv
+.venv\Scripts\activate          # Windows
+# source .venv/bin/activate     # macOS / Linux
+
+pip install -r requirements.txt
+pip install -r backend/requirements.txt
 ```
 
-### 3. Activate the environment (Windows PowerShell)
+### 2. Run the dashboard
 
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
+The committed results are enough; the dataset is not needed for this step.
 
-If PowerShell blocks activation, you can use a process-scoped policy change for the current terminal session:
-
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\.venv\Scripts\Activate.ps1
-```
-
-### 4. Install dependencies
-
-```powershell
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
-
-### 5. Add the dataset
-
-Place the files from the selected CERT release in `data/raw/`. Record the exact release and document the available columns before implementing release-specific preprocessing.
-
-**Do not commit raw, restricted, or large dataset files to GitHub.** Follow the dataset's applicable access and usage terms.
-
-### 6. Run the data understanding and cleaning notebooks
-
-1. `notebooks/01_data_understanding.ipynb`: inspects the raw files and writes the data dictionary to `reports/data_dictionary.xlsx`.
-2. `notebooks/02_data_cleaning.ipynb`: cleans the data and writes `logon_clean.csv`, `device_clean.csv`, `file_clean.csv`, `email_clean.csv` and `insiders_clean.csv` to `data/cleaned/`.
-
-The cleaning steps and results are documented in `reports/cleaning_report.md`. Each notebook takes a few minutes because `email.csv` is about 1.3 GB.
-
-### 7. Launch the dashboard
-
-The dashboard is a React app (`frontend/`) backed by a FastAPI service (`backend/`). The API reads the Risk Engine outputs in `results/risk/`, so run the analysis notebooks first or pull the committed results.
-
-Start the API (port 8000):
-
-```powershell
-python -m pip install -r backend/requirements.txt
+```bash
+# Terminal 1: API on http://localhost:8000 (interactive docs at /docs)
 cd backend
 python -m uvicorn app.main:app --reload --port 8000
-```
 
-In a second terminal, start the frontend (Node.js 20 or newer):
-
-```powershell
+# Terminal 2: dashboard on http://localhost:5173
 cd frontend
 npm install
 npm run dev
 ```
 
-Open <http://localhost:5173>. In development, Vite forwards `/api` requests to the API on port 8000. Interactive API docs are available at <http://localhost:8000/docs>.
+In development, Vite forwards `/api` requests to port 8000. Copy `backend/.env.example` and
+`frontend/.env.example` to `.env` only when you need to change the defaults.
 
-The dashboard has eight pages: Overview, Risk Monitoring, User Investigation, Anomaly Detection, Behavioral Clustering, Association Rules, Behavioral Analytics and Reports. Filters live in the URL, so a filtered view can be bookmarked or shared, and every table can be exported to CSV. The Reports page prints to PDF.
+### 3. Rebuild the results from the dataset
 
-Run the API tests (they check the responses against the CSV results):
+Place the CERT r4.2 files in `data/raw/` (see [data/README.md](data/README.md)), then:
 
-```powershell
-python -m pip install -r backend/requirements-dev.txt
-cd backend
-python -m pytest
+```bash
+python -m insider_threat run --stage clean    # validate and clean the raw logs (a few minutes)
+python -m insider_threat run                  # features → models → risk → evaluation (about 4 minutes)
 ```
 
-Two small result files are produced by scripts rather than notebooks:
+| Command | What it does |
+| --- | --- |
+| `python -m insider_threat stages` | List the stages |
+| `python -m insider_threat run --from risk` | Re-score without retraining the models |
+| `python -m insider_threat run --stage evaluate` | Recompute only the evaluation |
 
-- `results/analytics/hourly_activity.csv`: `python scripts/build_activity_profile.py` (needs `data/cleaned/`)
-- `results/clustering/clustering_evaluation.json`: `python scripts/export_clustering_evaluation.py`
+| Stage | Output |
+| --- | --- |
+| `clean` | `data/cleaned/*_clean.csv`, cleaning and data quality reports |
+| `features` | `data/features/user_daily_features.csv` (330,452 user-days × 18 features) |
+| `activity` | `results/analytics/hourly_activity.csv` |
+| `clustering` | `results/clustering/`: cluster per user-day, elbow and silhouette evaluation |
+| `anomaly` | `results/anomaly/`: Isolation Forest prediction and score per user-day |
+| `association` | `results/association/`: rule funnel, scoring patterns, evidence per user-day |
+| `integrate` | `results/risk/integrated_user_day_results.csv` |
+| `risk` | `results/risk/`: daily scores, user scores, contributing factors, configuration |
+| `evaluate` | `results/evaluation/`: metrics overall, per scenario and per insider |
 
-## 👥 Team Responsibilities
+## Dashboard
 
-The project is organized for a seven-person team. Responsibilities can be adjusted by agreement, but the interfaces and output schemas should be shared before implementation.
+The dashboard is a single-page **React 19** application written in **TypeScript** and built with Vite. It uses
+Tailwind CSS for styling, TanStack Query for data fetching and TanStack Table for tables, Recharts for charts
+(Plotly, loaded on demand, only for the PCA scatter and the cluster heatmap), and React Router.
 
-| Team member | Responsibility | Expected deliverables |
-|---|---|---|
-| **Mohamed** | Data engineering | Dataset documentation, cleaning and preprocessing code, cleaned data |
-| **Esraa** | Exploratory data analysis | EDA notebook, charts, and findings report |
-| **Islam** | Feature engineering | User-Day feature dataset and feature dictionary |
-| **Maraim** | Clustering | Cluster labels, saved model if applicable, evaluation, and plots |
-| **Entsar** | Anomaly detection | Anomaly scores/labels, model if applicable, and evaluation |
-| **Asmaa** | Association mining | Frequent itemsets, association rules, metrics, and visualizations |
-| **Doha** | Integration and dashboard | Pipeline integration, Streamlit pages, and final demonstration |
+| Page | What it shows |
+| --- | --- |
+| Overview | Headline figures, risk timeline, threat radar, recent High/Critical days, top users |
+| Risk Monitoring | User ranking with filters, level distributions, score histogram, risk trend |
+| User Investigation | One user day by day: score components, behaviour against baseline, evidence for each day |
+| Anomaly Detection | Score distribution, anomaly timeline, anomalies by level and cluster, every flagged day |
+| Behavioral Clustering | Elbow and silhouette curves, PCA projection, cluster profiles and members |
+| Association Rules | Rule funnel, support against confidence, lift comparison, itemsets, matching days |
+| Behavioral Analytics | Activity over time, by hour and weekday, feature distributions |
+| Model Evaluation | How the scores rank the 70 known insiders, by scenario and by insider |
+| Reports | A printable summary and CSV export of every dataset |
 
-### Integration workflow
+Filters live in the URL, so any view can be bookmarked or shared. Every table can be exported to CSV.
 
-1. Person 1 documents and prepares the cleaned event data.
-2. Person 2 explores the cleaned data and shares findings with the team.
-3. Person 3 builds the agreed User-Day feature dataset.
-4. Persons 4, 5, and 6 consume the same feature definitions and produce their respective outputs.
-5. The team agrees on join keys and output column names before integration.
-6. Person 7 combines compatible outputs and connects them to the dashboard.
-7. The team tests the end-to-end workflow and documents limitations.
+## Method in brief
 
-**Integration convention:** where applicable, use a consistent user identifier and date as the User-Day join key. Document any exceptions and ensure that joining outputs does not duplicate or misalign records.
+| Step | Technique | Key choices |
+| --- | --- | --- |
+| Features | Daily aggregation | 18 counts; after-hours is outside 08:00-18:00; external means a domain other than `dtaa.com` |
+| Clustering | K-Means on 16 standardised features | K = 8 by silhouette (0.330); used as context, not in the score |
+| Anomalies | Isolation Forest | 1% contamination; the continuous score feeds the risk score |
+| Patterns | Apriori, 19 items | 1,517 rules → 12 distinct → 19 rare, strong patterns used as day evidence |
+| Deviation | Robust z-score (median and MAD) | Against the user's own history (60%) and all users (40%); increases only |
+| Daily score | Weighted sum | 0.40 anomaly severity + 0.35 deviation + 0.25 association evidence |
+| User score | Peak daily score | Short incidents stay visible; the peak day is where the review starts |
 
-## 🧪 Evaluation & Responsible Interpretation
+Details, and the reasons for each choice, are in [reports/methodology.md](reports/methodology.md).
 
-- Evaluate clustering with suitable internal metrics, such as Silhouette Score, where appropriate.
-- If reliable ground-truth labels are available for the selected release and evaluation setup, consider suitable classification-style metrics such as precision, recall, and F1. Do not assume these metrics are valid for every unsupervised output.
-- Avoid data leakage: keep ground-truth labels out of unsupervised model features unless a specifically justified supervised experiment is being performed.
-- Report dataset limitations, threshold choices, and the possibility of false positives.
-- Treat findings as indicators for human review, not automatic accusations or decisions about employees.
+## Quality checks
 
-## 🔐 Dataset & Repository Notes
+```bash
+pytest                          # package unit tests (synthetic data, no dataset needed)
+cd backend && python -m pytest  # API tests against the committed results
+ruff check . && ruff format --check .
+cd frontend && npm run lint && npm run build
+```
 
-- The dataset used is **CERT r4.2**. The raw `insiders.csv` covers several releases; `data/cleaned/insiders_clean.csv` keeps only the r4.2 insiders.
-- Dataset files and available fields can differ by release; verify the actual schema before finalizing features.
-- Keep raw data out of version control. Share only files that the team is permitted to distribute.
-- Do not commit credentials, private configuration, or environment files.
-- Store methodology, feature definitions, and reproducible instructions alongside the code.
+GitHub Actions runs all of these on every push and pull request.
 
-## 🗺️ Development Status
+## Team
 
-**Current status: Project structure initialized; analysis modules and dashboard are under development.**
+| Member | Responsibility | Main deliverables |
+| --- | --- | --- |
+| **Mohamed** | Data engineering, **React dashboard** and API | Data understanding and cleaning (notebooks 01-02, `data/cleaning.py`); the React + TypeScript dashboard (`frontend/`); the FastAPI backend (`backend/`) |
+| **Esraa** | Exploratory data analysis | Notebook 03, [EDA report](reports/eda_report.md) |
+| **Islam** | Feature engineering | Notebook 04, user-day features, feature dictionary, validation report |
+| **Maraim** | Clustering | Notebook 05, K-Means model and evaluation, [clustering report](reports/clustering_report.md) |
+| **Entsar** | Anomaly detection | Notebook 06, Isolation Forest results, [anomaly report](reports/anomaly_report.md) |
+| **Asmaa** | Association rule mining | Notebook 07, rules and day evidence, [association report](reports/association_report.md) |
+| **Doha** | Integration and risk assessment | Notebooks 08-10: integration, behavioural deviation, hybrid risk score |
 
-Planned capabilities described in this README are project goals, not a claim that all algorithms, outputs, or dashboard pages are already implemented.
+## Responsible use
 
-## 🚀 Expected Deliverables
+* Scores are heuristic indicators for prioritising review. They are not calibrated probabilities and must never be
+  the sole basis for a decision about a person.
+* CERT r4.2 is synthetic. Results describe how the method ranks this dataset's insiders, not how it would perform
+  in a real organisation.
+* The web-browsing log (`http.csv`), LDAP and psychometric data are not used. Scenario 1's key step, an upload to
+  wikileaks.org, therefore cannot be seen directly.
+* The personal baseline uses each user's whole history, which suits retrospective investigation. A live
+  deployment would have to use only earlier days.
 
-1. **Data Mining Pipeline:** preprocessing, feature engineering, and analysis modules.
-2. **Analytical Outputs:** cluster assignments, anomaly results, association rules, and documented risk indicators.
-3. **Interactive Dashboard:** an interface for exploring users, behavioral patterns, and analytical evidence.
-4. **Project Documentation:** dataset notes, feature dictionary, methodology, evaluation, and limitations.
+## Documentation
 
----
+* [Final report](reports/final_report.md): the project in one document
+* [Methodology](reports/methodology.md): every step and parameter
+* [Evaluation](reports/evaluation_report.md): results against the known insiders
+* [EDA](reports/eda_report.md), [cleaning](reports/cleaning_report.md), [clustering](reports/clustering_report.md),
+  [anomaly](reports/anomaly_report.md), [association](reports/association_report.md) and
+  [integration](reports/Integration_of_Analytical_Results.md) reports
+
+## Dataset
+
+This project uses the [CERT Insider Threat Test Dataset](https://kilthub.cmu.edu/articles/dataset/Insider_Threat_Test_Dataset/12841247),
+release r4.2, from the Software Engineering Institute at Carnegie Mellon University. The dataset is not
+redistributed here; obtain it from the source and follow its terms of use.

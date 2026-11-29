@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from app.api.v1 import api_router
 from app.core.config import API_VERSION, CORS_ORIGINS
 from app.services import clustering_service, data_service
-from app.services.common import NotFoundError
+from app.services.common import InvalidPeriodError, NotFoundError
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -44,8 +44,8 @@ async def not_found(_: Request, error: NotFoundError):
     return JSONResponse(status_code=404, content={"detail": str(error)})
 
 
-@app.exception_handler(ValueError)
-async def invalid_request(_: Request, error: ValueError):
+@app.exception_handler(InvalidPeriodError)
+async def invalid_period(_: Request, error: InvalidPeriodError):
     return JSONResponse(status_code=422, content={"detail": str(error)})
 
 

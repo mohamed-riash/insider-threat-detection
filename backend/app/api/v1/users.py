@@ -15,7 +15,9 @@ UserIdParam = Annotated[str, Path(min_length=7, max_length=7, description="e.g. 
 def _normalise(user_id: str) -> str:
     user_id = user_id.upper()
     if not user_service.is_valid_user_id(user_id):
-        raise HTTPException(status_code=422, detail="User IDs have three letters followed by four digits, e.g. DLM0051.")
+        raise HTTPException(
+            status_code=422, detail="User IDs have three letters followed by four digits, e.g. DLM0051."
+        )
     return user_id
 
 

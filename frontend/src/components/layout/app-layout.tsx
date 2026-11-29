@@ -30,8 +30,18 @@ export function AppLayout() {
     return () => document.removeEventListener("keydown", handleKey);
   }, []);
 
-  useEffect(() => {
+  // Close the command palette when the page changes (state adjusted during render, not in an effect).
+  const [shownPath, setShownPath] = useState(pathname);
+  // The entrance animation only plays when moving between pages; on first load it would hide the content for 0.6s.
+  const [navigated, setNavigated] = useState(false);
+  if (pathname !== shownPath) {
+    setShownPath(pathname);
+    setNavigated(true);
     setCommandOpen(false);
+  }
+
+  // Scrolling is a side effect on the window, so it stays in an effect keyed on the page.
+  useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [pathname]);
 
@@ -46,7 +56,7 @@ export function AppLayout() {
       <Masthead onOpenCommand={() => setCommandOpen(true)} />
       <main id="main" className="mx-auto w-full max-w-375 flex-1 px-4 pt-8 pb-16 sm:px-6 lg:px-8 print:p-0">
         <PageHeader />
-        <div key={pathname} className="animate-rise">
+        <div key={pathname} className={navigated ? "animate-rise" : undefined}>
           <Outlet />
         </div>
       </main>
@@ -87,7 +97,7 @@ function Colophon() {
   return (
     <footer className="border-t border-ink-100/10 print:hidden">
       <div className="kicker mx-auto flex max-w-375 flex-wrap items-center gap-x-6 gap-y-2 px-4 py-6 text-ink-600 sm:px-6 lg:px-8">
-        <span className="text-ink-400">Insider Threat Desk</span>
+        <span className="text-ink-400">Insider Threat Detection</span>
         <span>CERT insider threat dataset r4.2</span>
         {health.data && (
           <span>

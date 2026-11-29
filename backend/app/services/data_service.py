@@ -3,6 +3,7 @@
 The CSVs use `user`, `cluster` and `date_only`; the API contract uses
 `user_id`, `cluster_id` and `date`, so the rename happens here and nowhere else.
 """
+
 import json
 from functools import lru_cache
 
@@ -56,25 +57,40 @@ def user_days() -> pd.DataFrame:
 
 @lru_cache(maxsize=1)
 def users() -> pd.DataFrame:
-    frame = _parse_dates(_read(config.USER_RISK_FILE), "last_assessment")
-    days = user_days()
+    """One row per user from user_risk_summary.csv, plus two counts taken from the days."""
+    frame = _parse_dates(_read(config.USER_RISK_FILE), "last_assessment", "peak_date")
     stats = (
-        days.groupby("user_id", observed=True)
-        .agg(
-            observed_days=("date", "size"),
-            first_seen=("date", "min"),
-            average_daily_risk=("daily_risk_score", "mean"),
-            maximum_daily_risk=("daily_risk_score", "max"),
-            pattern_days=("assoc_pattern_flag", "sum"),
-        )
+        user_days()
+        .groupby("user_id", observed=True)
+        .agg(first_seen=("date", "min"), pattern_days=("assoc_pattern_flag", "sum"))
         .reset_index()
     )
     stats["user_id"] = stats["user_id"].astype(str)
     frame = frame.merge(stats, on="user_id", how="left", validate="one_to_one")
-    frame["user_risk_level"] = pd.Categorical(
-        frame["user_risk_level"], categories=config.RISK_LEVELS, ordered=True
-    )
+    # The user score is the peak day, so the maximum daily risk is the same number.
+    frame["maximum_daily_risk"] = frame["user_risk_score"]
+    frame["user_risk_level"] = pd.Categorical(frame["user_risk_level"], categories=config.RISK_LEVELS, ordered=True)
     return frame
+
+
+@lru_cache(maxsize=1)
+def population_means() -> pd.Series:
+    """Average of every behaviour feature over all user-days (fixed for a given dataset)."""
+    return user_days()[config.BEHAVIOR_FEATURES].mean()
+
+
+@lru_cache(maxsize=1)
+def evaluation() -> dict | None:
+    if not config.EVALUATION_SUMMARY_FILE.exists():
+        return None
+    return json.loads(config.EVALUATION_SUMMARY_FILE.read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
+def insider_ranking() -> pd.DataFrame | None:
+    if not config.EVALUATION_INSIDERS_FILE.exists():
+        return None
+    return _parse_dates(pd.read_csv(config.EVALUATION_INSIDERS_FILE), "start", "end", "peak_date")
 
 
 @lru_cache(maxsize=1)
@@ -165,6 +181,7 @@ def dataset_bounds() -> tuple[pd.Timestamp, pd.Timestamp]:
 
 def warm_up() -> None:
     users()
+    population_means()
     rules()
     rules_funnel()
     frequent_itemsets()

@@ -1,5 +1,4 @@
 export type RiskLevel = "Low" | "Moderate" | "High" | "Critical";
-export type ScoreSource = "recent" | "historical";
 export type SortDirection = "asc" | "desc";
 export type Component = "anomaly" | "behavior" | "association";
 
@@ -64,7 +63,8 @@ export interface UserRiskSummary {
   user_id: string;
   risk_score: number;
   risk_level: RiskLevel;
-  score_source: ScoreSource;
+  /** The user score is the user's highest daily score; this is the day it happened. */
+  peak_date: string;
   anomaly_days: number;
   high_risk_days: number;
   critical_risk_days: number;
@@ -73,7 +73,7 @@ export interface UserRiskSummary {
 }
 
 export interface UserRiskRow extends UserRiskSummary {
-  historical_risk_score: number;
+  historical_risk_score: number | null;
   recent_risk_score: number | null;
   average_daily_risk: number;
   maximum_daily_risk: number;
@@ -116,10 +116,9 @@ export interface RiskSummaryResponse {
   period: Period;
   kpis: {
     assessed_users: number;
-    average_user_score: number;
+    average_user_score: number | null;
     high_risk_users: number;
     critical_risk_users: number;
-    historical_score_users: number;
     users_with_flagged_days: number;
     high_risk_days: number;
     critical_risk_days: number;
@@ -134,6 +133,7 @@ export interface RiskSummaryResponse {
 
 export type UserSort =
   | "risk_score"
+  | "peak_date"
   | "user_id"
   | "anomaly_days"
   | "high_risk_days"
@@ -148,7 +148,6 @@ export interface UserListParams {
   page_size: number;
   risk_level?: RiskLevel[];
   search?: string;
-  score_source?: ScoreSource;
   cluster_id?: number;
   sort_by: UserSort;
   sort_dir: SortDirection;
@@ -160,7 +159,7 @@ export interface UserProfile {
   user_id: string;
   risk_score: number;
   risk_level: RiskLevel;
-  score_source: ScoreSource;
+  peak_date: string;
   cluster_id: number;
   last_assessment: string;
   first_seen: string;
@@ -169,16 +168,16 @@ export interface UserProfile {
     average_risk: number;
     maximum_risk: number;
     recent_risk: number | null;
-    historical_risk: number;
+    historical_risk: number | null;
     anomaly_days: number;
     high_risk_days: number;
     critical_risk_days: number;
     pattern_days: number;
   };
   historical_vs_recent: {
-    historical_score: number;
+    historical_score: number | null;
     recent_score: number | null;
-    historical_average_daily: number;
+    historical_average_daily: number | null;
     recent_average_daily: number | null;
     recent_window_start: string;
     recent_window_end: string;
@@ -534,7 +533,7 @@ export interface ReportSummaryResponse {
   };
   methodology: {
     daily_score_weights: Record<string, number>;
-    user_score_weights: Record<string, number>;
+    user_score: string;
     risk_level_thresholds: Record<RiskLevel, [number, number]>;
     recent_window_days: number;
     recent_window_start: string;
@@ -551,5 +550,69 @@ export interface RadarUser {
   risk_level: RiskLevel;
   cluster_id: number;
   anomaly_days: number;
-  score_source: ScoreSource;
+}
+
+// Evaluation against the known r4.2 insiders
+
+export interface FlagStats {
+  flagged: number;
+  true_positives: number;
+  precision: number;
+  recall: number;
+}
+
+export interface EvaluationResponse {
+  dataset: string;
+  insiders: number;
+  users: number;
+  user_days: number;
+  incident_days: number;
+  note: string;
+  user_level: {
+    positives: number;
+    total: number;
+    base_rate: number;
+    roc_auc: number;
+    average_precision: number;
+    at_k: { k: number; hits: number; precision: number; recall: number }[];
+    by_risk_level: { risk_level: RiskLevel; users: number; insiders: number }[];
+  };
+  day_level: {
+    positives: number;
+    total: number;
+    base_rate: number;
+    roc_auc: number;
+    average_precision: number;
+    components: { component: Component; roc_auc: number }[];
+    isolation_forest_flags: FlagStats;
+    high_or_critical_days: FlagStats;
+  };
+  aggregation_comparison: { method: string; roc_auc: number; average_precision: number; insiders_in_top_50: number }[];
+  by_scenario: {
+    scenario: number;
+    description: string;
+    insiders: number;
+    median_rank: number;
+    best_rank: number;
+    in_top_50: number;
+    in_top_100: number;
+    high_or_critical: number;
+    peak_in_incident: number;
+    peak_near_incident: number;
+    incident_days: number;
+    incident_day_auc: number;
+  }[];
+  insider_ranking: {
+    user_id: string;
+    scenario: number;
+    start: string;
+    end: string;
+    rank: number;
+    risk_score: number;
+    risk_level: RiskLevel;
+    peak_date: string;
+    peak_in_incident: boolean;
+    peak_days_from_incident: number;
+    best_incident_day_score: number | null;
+  }[];
 }

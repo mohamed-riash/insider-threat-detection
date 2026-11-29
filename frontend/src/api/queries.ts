@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { apiClient } from "@/lib/api-client";
+import { apiGet, type QueryParams } from "@/lib/api-client";
 import type {
   ActivityResponse,
   AnomalyListParams,
@@ -11,6 +11,7 @@ import type {
   ClusterMembersParams,
   ClustersResponse,
   DateRange,
+  EvaluationResponse,
   HealthResponse,
   Itemset,
   OverviewResponse,
@@ -28,9 +29,8 @@ import type {
   UserTimelineResponse,
 } from "@/types/api";
 
-async function get<T>(url: string, params?: object, signal?: AbortSignal) {
-  const response = await apiClient.get<T>(url, { params, signal });
-  return response.data;
+function get<T>(url: string, params?: object, signal?: AbortSignal) {
+  return apiGet<T>(url, params as QueryParams | undefined, signal);
 }
 
 export function useHealth() {
@@ -39,6 +39,14 @@ export function useHealth() {
     queryFn: ({ signal }) => get<HealthResponse>("/health", undefined, signal),
     staleTime: 60_000,
     refetchInterval: 60_000,
+  });
+}
+
+export function useEvaluation() {
+  return useQuery({
+    queryKey: ["evaluation"],
+    queryFn: ({ signal }) => get<EvaluationResponse>("/evaluation", undefined, signal),
+    staleTime: Infinity,
   });
 }
 

@@ -8,6 +8,7 @@ RISK_DIR = RESULTS_DIR / "risk"
 CLUSTERING_DIR = RESULTS_DIR / "clustering"
 ASSOCIATION_DIR = RESULTS_DIR / "association"
 ANALYTICS_DIR = RESULTS_DIR / "analytics"
+EVALUATION_DIR = RESULTS_DIR / "evaluation"
 
 DAILY_RISK_FILE = RISK_DIR / "daily_risk_assessment.csv"
 INTEGRATED_FILE = RISK_DIR / "integrated_user_day_results.csv"
@@ -27,11 +28,12 @@ FREQUENT_ITEMSETS_FILE = ASSOCIATION_DIR / "frequent_itemsets.csv"
 
 HOURLY_ACTIVITY_FILE = ANALYTICS_DIR / "hourly_activity.csv"
 
+EVALUATION_SUMMARY_FILE = EVALUATION_DIR / "evaluation_summary.json"
+EVALUATION_INSIDERS_FILE = EVALUATION_DIR / "insider_ranking.csv"
+
 CORS_ORIGINS = [
     origin.strip()
-    for origin in (
-        os.getenv("ITD_CORS_ORIGINS") or "http://localhost:5173,http://127.0.0.1:5173"
-    ).split(",")
+    for origin in (os.getenv("ITD_CORS_ORIGINS") or "http://localhost:5173,http://127.0.0.1:5173").split(",")
     if origin.strip()
 ]
 
@@ -39,7 +41,7 @@ RISK_LEVELS = ["Low", "Moderate", "High", "Critical"]
 
 API_VERSION = "1.0.0"
 
-# Daily behaviour features produced by notebooks/04_feature_engineering.ipynb.
+# Daily behaviour features produced by the pipeline's 'features' stage.
 BEHAVIOR_FEATURES = [
     "login_count",
     "logoff_count",
@@ -61,7 +63,7 @@ BEHAVIOR_FEATURES = [
     "email_weekend_count",
 ]
 
-# The 16 features K-Means was trained on (notebooks/05_clustering.ipynb).
+# The 16 features every model uses (insider_threat.config.MODEL_FEATURES).
 CLUSTERING_FEATURES = [
     "login_count",
     "logoff_count",

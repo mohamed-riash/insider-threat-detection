@@ -1,5 +1,4 @@
-pandas>=3.0
-numpy>=2.0
-openpyxl>=3.1
-jupyter>=1.1
-ipykernel>=7.0
+# Installs the analysis package (src/insider_threat) in editable mode with the
+# notebook and developer extras. Versions are declared in pyproject.toml.
+# The API has its own list in backend/requirements.txt.
+-e .[notebooks,dev]

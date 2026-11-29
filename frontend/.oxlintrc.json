@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "import", "oxc", "unicorn"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn",
+    // Effects keyed on the route path (scroll to top, scroll the nav) run after each navigation on purpose.
+    "react/exhaustive-effect-dependencies": "off",
+    "react/no-unstable-nested-components": ["warn", { "allowAsProps": true }],
+    "react/react-in-jsx-scope": "off",
+    "import/no-unassigned-import": ["warn", { "allow": ["**/*.css"] }],
+    "import/no-named-as-default-member": "off"
+  },
+  "ignorePatterns": ["dist", "node_modules"]
+}

@@ -18,10 +18,12 @@ interface SearchFieldProps {
 export function SearchField({ value, onChange, placeholder, label, className, uppercase }: SearchFieldProps) {
   const [draft, setDraft] = useState(value ?? "");
   const id = useId();
-
-  useEffect(() => {
+  // When the value changes from outside (URL, reset), show it: adjust state during render, not in an effect.
+  const [shown, setShown] = useState(value);
+  if (value !== shown) {
+    setShown(value);
     setDraft(value ?? "");
-  }, [value]);
+  }
 
   useEffect(() => {
     const next = draft.trim() || undefined;
@@ -142,10 +144,12 @@ interface NumberFieldProps {
 export function NumberField({ label, value, onChange, min, max, step = 0.01, placeholder }: NumberFieldProps) {
   const id = useId();
   const [draft, setDraft] = useState(value === undefined ? "" : String(value));
-
-  useEffect(() => {
+  // When the value changes from outside (URL, reset), show it: adjust state during render, not in an effect.
+  const [shown, setShown] = useState(value);
+  if (value !== shown) {
+    setShown(value);
     setDraft(value === undefined ? "" : String(value));
-  }, [value]);
+  }
 
   function commit() {
     if (draft.trim() === "") {

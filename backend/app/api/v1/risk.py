@@ -10,6 +10,7 @@ router = APIRouter(tags=["risk"])
 
 UserSort = Literal[
     "risk_score",
+    "peak_date",
     "user_id",
     "anomaly_days",
     "high_risk_days",
@@ -41,7 +42,6 @@ def _list_users(
     paging: PageParams,
     risk_level: list[RiskLevelParam] | None,
     search: str | None,
-    score_source: str | None,
     cluster_id: int | None,
     sort_by: str,
     sort_dir: str,
@@ -51,7 +51,6 @@ def _list_users(
         paging.page_size,
         risk_levels=risk_level,
         search=search,
-        score_source=score_source,
         cluster_id=cluster_id,
         sort_by=sort_by,
         sort_dir=sort_dir,
@@ -63,12 +62,11 @@ def get_risk_users(
     paging: Annotated[PageParams, Depends(page_params)],
     risk_level: Annotated[list[RiskLevelParam] | None, Query()] = None,
     search: SearchParam = None,
-    score_source: Annotated[Literal["recent", "historical"] | None, Query()] = None,
     cluster_id: Annotated[int | None, Query(ge=0)] = None,
     sort_by: UserSort = "risk_score",
     sort_dir: Literal["asc", "desc"] = "desc",
 ):
-    return _list_users(paging, risk_level, search, score_source, cluster_id, sort_by, sort_dir)
+    return _list_users(paging, risk_level, search, cluster_id, sort_by, sort_dir)
 
 
 @router.get("/users", response_model=UserListResponse, tags=["users"])
@@ -76,9 +74,8 @@ def get_users(
     paging: Annotated[PageParams, Depends(page_params)],
     risk_level: Annotated[list[RiskLevelParam] | None, Query()] = None,
     search: SearchParam = None,
-    score_source: Annotated[Literal["recent", "historical"] | None, Query()] = None,
     cluster_id: Annotated[int | None, Query(ge=0)] = None,
     sort_by: UserSort = "user_id",
     sort_dir: Literal["asc", "desc"] = "asc",
 ):
-    return _list_users(paging, risk_level, search, score_source, cluster_id, sort_by, sort_dir)
+    return _list_users(paging, risk_level, search, cluster_id, sort_by, sort_dir)

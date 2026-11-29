@@ -1,4 +1,4 @@
-import { Gauge, History, OctagonAlert, TriangleAlert, Users } from "lucide-react";
+import { Activity, Gauge, OctagonAlert, TriangleAlert, Users } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useRiskSummary } from "@/api/queries";
 import { axisTick, cursorFill, gridStroke } from "@/components/charts/chart-theme";
@@ -32,31 +32,31 @@ export function RiskPage() {
         period={summary.data?.period}
         fetching={summary.isFetching}
         onRefresh={() => void summary.refetch()}
-        note="User scores and levels come from the Risk Engine's latest assessment. The date range filters the daily figures and the trend."
+        note="A user's score is their highest daily score. Every figure here, user counts included, follows the selected date range; the table below ranks users over the whole dataset."
       />
       <QueryContent {...summary}>
         {(data) => (
           <>
             <KpiGrid label="Risk indicators">
               <KpiCard
-                label="Assessed users"
+                label="Active users"
                 value={formatInteger(data.kpis.assessed_users)}
                 icon={Users}
-                hint={`Average user score ${formatScore(data.kpis.average_user_score)}`}
+                hint={`Average peak score ${formatScore(data.kpis.average_user_score)}`}
               />
               <KpiCard
                 label="Critical users"
                 value={formatInteger(data.kpis.critical_risk_users)}
                 icon={OctagonAlert}
                 tone="critical"
-                hint="User score ≥ 75"
+                hint="Peak day ≥ 75 in this period"
               />
               <KpiCard
                 label="High risk users"
                 value={formatInteger(data.kpis.high_risk_users)}
                 icon={TriangleAlert}
                 tone="high"
-                hint="User score 50–75"
+                hint="Peak day 50–75 in this period"
               />
               <KpiCard
                 label="Users with flagged days"
@@ -65,10 +65,10 @@ export function RiskPage() {
                 hint={`${formatInteger(data.kpis.high_risk_days + data.kpis.critical_risk_days)} High or Critical user-days in period`}
               />
               <KpiCard
-                label="Historical scores"
-                value={formatInteger(data.kpis.historical_score_users)}
-                icon={History}
-                hint="No activity in the last 30 days"
+                label="Average daily risk"
+                value={formatScore(data.kpis.average_daily_risk)}
+                icon={Activity}
+                hint="Mean score of every user-day in the period"
               />
             </KpiGrid>
 

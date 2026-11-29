@@ -3,12 +3,86 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0B1120" />
+    <meta name="theme-color" content="#0c0b0a" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Insider Threat Detection</title>
+    <meta
+      name="description"
+      content="Insider threat detection dashboard for the CERT r4.2 dataset: daily risk scores, anomalies, behaviour clusters and association rules for 1,000 users."
+    />
+    <!--
+      Boot skeleton: painted straight from the HTML, before any JS or CSS bundle arrives,
+      so the page is never blank. React replaces it when it mounts.
+    -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #0c0b0a;
+        color-scheme: dark;
+      }
+      .boot-bar {
+        height: 56px;
+        border-bottom: 1px solid rgb(235 230 219 / 0.1);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 32px;
+      }
+      .boot-nav {
+        height: 72px;
+        border-bottom: 1px solid rgb(235 230 219 / 0.1);
+      }
+      .boot-main {
+        max-width: 1500px;
+        margin: 0 auto;
+        padding: 32px;
+        display: grid;
+        gap: 24px;
+      }
+      .boot-grid {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      }
+      .boot-block {
+        border-radius: 2px;
+        background: rgb(61 58 52 / 0.4);
+        animation: boot-pulse 1.6s ease-in-out infinite;
+      }
+      @keyframes boot-pulse {
+        50% {
+          opacity: 0.45;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-block {
+          animation: none;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div aria-busy="true" aria-label="Loading">
+        <div class="boot-bar">
+          <div class="boot-block" style="width: 28px; height: 28px; border-radius: 50%"></div>
+          <div class="boot-block" style="width: 160px; height: 18px"></div>
+        </div>
+        <div class="boot-nav"></div>
+        <div class="boot-main">
+          <div class="boot-block" style="width: 40%; height: 48px"></div>
+          <div class="boot-grid">
+            <div class="boot-block" style="height: 112px"></div>
+            <div class="boot-block" style="height: 112px"></div>
+            <div class="boot-block" style="height: 112px"></div>
+            <div class="boot-block" style="height: 112px"></div>
+            <div class="boot-block" style="height: 112px"></div>
+          </div>
+          <div class="boot-block" style="height: 340px"></div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
