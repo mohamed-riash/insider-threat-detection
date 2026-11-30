@@ -10,6 +10,7 @@ import {
   YAxis,
   type TooltipContentProps,
 } from "recharts";
+import type { AxisDomain } from "recharts/types/util/types";
 import { ChartColumn, Table2 } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/state-views";
@@ -25,7 +26,7 @@ export interface TrendMetric<T> {
   value: (row: T) => number;
   aggregate: "mean" | "sum";
   format: (value: number) => string;
-  domain?: [number, number];
+  domain?: AxisDomain;
   references?: { value: number; label: string }[];
 }
 

@@ -12,7 +12,8 @@ export const RISK_TIMELINE_METRICS: TrendMetric<TimelinePoint>[] = [
     value: (point) => point.average_risk_score,
     aggregate: "mean",
     format: (value) => value.toFixed(1),
-    references: [{ value: 25, label: "Moderate (25)" }],
+    // Zoom to the data: weekly means sit in a narrow band, so a 0-based axis flattens them.
+    domain: [(dataMin: number) => Math.max(0, Math.floor(dataMin - 1)), (dataMax: number) => Math.ceil(dataMax + 1)],
   },
   {
     key: "flagged",
