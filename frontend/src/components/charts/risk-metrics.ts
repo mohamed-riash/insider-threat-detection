@@ -12,8 +12,10 @@ export const RISK_TIMELINE_METRICS: TrendMetric<TimelinePoint>[] = [
     value: (point) => point.average_risk_score,
     aggregate: "mean",
     format: (value) => value.toFixed(1),
-    // Means sit well under 10, so cap the axis there; grow past it only if the data does.
-    domain: [0, (dataMax: number) => Math.max(10, Math.ceil(dataMax))],
+    // Means sit well under 10, so cap the axis there; grow in steps of 10 only if the data does.
+    // Six ticks on a multiple of 10 always land on even steps (0, 2, 4 … 10 or 0, 4, 8 … 20).
+    domain: [0, (dataMax: number) => Math.max(10, Math.ceil(dataMax / 10) * 10)],
+    tickCount: 6,
   },
   {
     key: "flagged",

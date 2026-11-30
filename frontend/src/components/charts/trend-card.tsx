@@ -27,6 +27,7 @@ export interface TrendMetric<T> {
   aggregate: "mean" | "sum";
   format: (value: number) => string;
   domain?: AxisDomain;
+  tickCount?: number;
   references?: { value: number; label: string }[];
 }
 
@@ -193,6 +194,7 @@ export function TrendCard<T>({ title, rows, metrics, getDate, getWeight, weightL
                 <YAxis
                   domain={metric.domain ?? [0, "auto"]}
                   allowDecimals={false}
+                  tickCount={metric.tickCount ?? 5}
                   tick={axisTick}
                   tickLine={false}
                   axisLine={false}
