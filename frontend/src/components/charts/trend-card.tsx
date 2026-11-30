@@ -204,6 +204,7 @@ export function TrendCard<T>({ title, rows, metrics, getDate, getWeight, weightL
                     y={reference.value}
                     stroke="rgb(235 230 219 / 0.35)"
                     strokeDasharray="4 4"
+                    ifOverflow="extendDomain"
                     label={{ value: reference.label, position: "insideTopRight", fill: "#958e80", fontSize: 10 }}
                   />
                 ))}

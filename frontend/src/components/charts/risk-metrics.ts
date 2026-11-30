@@ -12,7 +12,7 @@ export const RISK_TIMELINE_METRICS: TrendMetric<TimelinePoint>[] = [
     value: (point) => point.average_risk_score,
     aggregate: "mean",
     format: (value) => value.toFixed(1),
-    domain: [0, 100],
+    references: [{ value: 25, label: "Moderate (25)" }],
   },
   {
     key: "flagged",
