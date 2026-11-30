@@ -1,0 +1,169 @@
+{
+  "dataset": "CERT r4.2",
+  "insiders": 70,
+  "users": 1000,
+  "user_days": 330452,
+  "incident_days": 1364,
+  "note": "Labels are used only for evaluation; no model, weight or threshold is fitted on them. The user aggregation (peak day) was chosen because incidents are short; the comparison below was measured on the same labels, so treat small differences between methods with caution.",
+  "user_level": {
+    "positives": 70,
+    "total": 1000,
+    "base_rate": 0.07,
+    "roc_auc": 0.890768049155146,
+    "average_precision": 0.30650236534959585,
+    "at_k": {
+      "10": {
+        "hits": 3,
+        "precision": 0.3,
+        "recall": 0.04285714285714286
+      },
+      "20": {
+        "hits": 8,
+        "precision": 0.4,
+        "recall": 0.11428571428571428
+      },
+      "50": {
+        "hits": 19,
+        "precision": 0.38,
+        "recall": 0.2714285714285714
+      },
+      "100": {
+        "hits": 30,
+        "precision": 0.3,
+        "recall": 0.42857142857142855
+      }
+    },
+    "by_risk_level": {
+      "Low": {
+        "users": 713,
+        "insiders": 7
+      },
+      "Moderate": {
+        "users": 113,
+        "insiders": 20
+      },
+      "High": {
+        "users": 166,
+        "insiders": 41
+      },
+      "Critical": {
+        "users": 8,
+        "insiders": 2
+      }
+    }
+  },
+  "day_level": {
+    "positives": 1364,
+    "total": 330452,
+    "base_rate": 0.0041276796630070325,
+    "roc_auc": 0.7913221795722878,
+    "average_precision": 0.011298099681636364,
+    "at_k": {
+      "100": {
+        "hits": 0,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "500": {
+        "hits": 12,
+        "precision": 0.024,
+        "recall": 0.008797653958944282
+      },
+      "1000": {
+        "hits": 25,
+        "precision": 0.025,
+        "recall": 0.018328445747800588
+      }
+    },
+    "components": {
+      "anomaly_severity": 0.7889336515075949,
+      "behavioral_deviation": 0.7605988038140561,
+      "association_evidence": 0.5485371950088884
+    },
+    "isolation_forest_flags": {
+      "flagged": 3305,
+      "true_positives": 45,
+      "precision": 0.01361573373676248,
+      "recall": 0.032991202346041054
+    },
+    "high_or_critical_days": {
+      "flagged": 5474,
+      "true_positives": 70,
+      "precision": 0.01278772378516624,
+      "recall": 0.051319648093841645
+    }
+  },
+  "aggregation_comparison": [
+    {
+      "method": "Peak day (used)",
+      "roc_auc": 0.890768049155146,
+      "average_precision": 0.30650236534959585,
+      "insiders_in_top_50": 19
+    },
+    {
+      "method": "Mean of top 3 days",
+      "roc_auc": 0.8616743471582182,
+      "average_precision": 0.23826626665151146,
+      "insiders_in_top_50": 13
+    },
+    {
+      "method": "90th percentile day",
+      "roc_auc": 0.6737327188940092,
+      "average_precision": 0.15515868189480117,
+      "insiders_in_top_50": 7
+    },
+    {
+      "method": "Average day",
+      "roc_auc": 0.7207834101382489,
+      "average_precision": 0.16738587740350674,
+      "insiders_in_top_50": 5
+    },
+    {
+      "method": "Previous formula (0.5 mean + 0.3 p90 + 0.2 high-day %)",
+      "roc_auc": 0.7025960061443932,
+      "average_precision": 0.1620806257530334,
+      "insiders_in_top_50": 6
+    }
+  ],
+  "by_scenario": [
+    {
+      "scenario": 1,
+      "insiders": 30,
+      "median_rank": 53.5,
+      "best_rank": 8,
+      "in_top_50": 14,
+      "in_top_100": 24,
+      "high_or_critical": 28,
+      "peak_in_incident": 8,
+      "peak_near_incident": 30,
+      "incident_days": 156,
+      "incident_day_auc": 0.709253360854879
+    },
+    {
+      "scenario": 2,
+      "insiders": 30,
+      "median_rank": 201.5,
+      "best_rank": 20,
+      "in_top_50": 1,
+      "in_top_100": 2,
+      "high_or_critical": 11,
+      "peak_in_incident": 21,
+      "peak_near_incident": 22,
+      "incident_days": 1188,
+      "incident_day_auc": 0.7987988691705922
+    },
+    {
+      "scenario": 3,
+      "insiders": 10,
+      "median_rank": 183.5,
+      "best_rank": 1,
+      "in_top_50": 4,
+      "in_top_100": 4,
+      "high_or_critical": 4,
+      "peak_in_incident": 6,
+      "peak_near_incident": 6,
+      "incident_days": 20,
+      "incident_day_auc": 0.9699408652914973
+    }
+  ]
+}

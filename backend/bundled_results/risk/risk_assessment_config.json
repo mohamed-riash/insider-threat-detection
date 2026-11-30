@@ -1,0 +1,42 @@
+{
+  "daily_score_weights": {
+    "anomaly_severity": 0.4,
+    "behavioral_deviation": 0.35,
+    "association_evidence": 0.25
+  },
+  "user_score": "peak daily risk score over the whole period",
+  "risk_level_thresholds": {
+    "Low": [
+      0,
+      25
+    ],
+    "Moderate": [
+      25,
+      50
+    ],
+    "High": [
+      50,
+      75
+    ],
+    "Critical": [
+      75,
+      100
+    ]
+  },
+  "deviation_weights": {
+    "personal": 0.6,
+    "global": 0.4
+  },
+  "recent_window_days": 30,
+  "recent_window_start": "2011-04-18",
+  "recent_window_end": "2011-05-17",
+  "notes": [
+    "Scores are heuristic indicators, not calibrated probabilities.",
+    "A high score is a reason to review evidence; it does not prove malicious intent.",
+    "Anomaly severity scales the Isolation Forest score linearly to 0-100 across the dataset.",
+    "Association evidence is scaled from 0-1 to 0-100.",
+    "The user score is the peak daily score, so a short incident is not averaged away.",
+    "Historical and recent scores are the peaks before and inside the recent window.",
+    "See results/evaluation/ for how the scores rank the known r4.2 insiders."
+  ]
+}

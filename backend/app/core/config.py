@@ -3,33 +3,51 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(os.getenv("ITD_PROJECT_ROOT") or Path(__file__).resolve().parents[3])
 
-RESULTS_DIR = PROJECT_ROOT / "results"
+# Gzipped copy of the files below, committed inside backend/ so a deploy whose root is backend/
+# (Vercel) has its data. Rebuild it with `python scripts/bundle_results.py` after rerunning the pipeline.
+BUNDLED_RESULTS_DIR = Path(__file__).resolve().parents[2] / "bundled_results"
+
+
+def _results_dir() -> Path:
+    if os.getenv("ITD_RESULTS_DIR"):
+        return Path(os.environ["ITD_RESULTS_DIR"])
+    full = PROJECT_ROOT / "results"
+    return full if (full / "risk").is_dir() else BUNDLED_RESULTS_DIR
+
+
+def _csv(path: Path) -> Path:
+    """The CSV itself, or its .gz copy when only that exists (pandas reads both)."""
+    gzipped = path.with_name(path.name + ".gz")
+    return gzipped if not path.exists() and gzipped.exists() else path
+
+
+RESULTS_DIR = _results_dir()
 RISK_DIR = RESULTS_DIR / "risk"
 CLUSTERING_DIR = RESULTS_DIR / "clustering"
 ASSOCIATION_DIR = RESULTS_DIR / "association"
 ANALYTICS_DIR = RESULTS_DIR / "analytics"
 EVALUATION_DIR = RESULTS_DIR / "evaluation"
 
-DAILY_RISK_FILE = RISK_DIR / "daily_risk_assessment.csv"
-INTEGRATED_FILE = RISK_DIR / "integrated_user_day_results.csv"
-RISK_FACTORS_FILE = RISK_DIR / "risk_contributing_factors.csv"
-USER_RISK_FILE = RISK_DIR / "user_risk_summary.csv"
+DAILY_RISK_FILE = _csv(RISK_DIR / "daily_risk_assessment.csv")
+INTEGRATED_FILE = _csv(RISK_DIR / "integrated_user_day_results.csv")
+RISK_FACTORS_FILE = _csv(RISK_DIR / "risk_contributing_factors.csv")
+USER_RISK_FILE = _csv(RISK_DIR / "user_risk_summary.csv")
 RISK_CONFIG_FILE = RISK_DIR / "risk_assessment_config.json"
 
 CLUSTERING_EVALUATION_FILE = CLUSTERING_DIR / "clustering_evaluation.json"
 
-RULES_ALL_FILE = ASSOCIATION_DIR / "association_rules_all.csv"
-RULES_FILTERED_FILE = ASSOCIATION_DIR / "association_rules_filtered.csv"
-RULES_DISTINCT_FILE = ASSOCIATION_DIR / "association_rules_distinct.csv"
-RULES_TOP_FILE = ASSOCIATION_DIR / "association_rules_top.csv"
-RULES_FUNNEL_FILE = ASSOCIATION_DIR / "association_rules_funnel.csv"
-SCORING_PATTERNS_FILE = ASSOCIATION_DIR / "scoring_patterns.csv"
-FREQUENT_ITEMSETS_FILE = ASSOCIATION_DIR / "frequent_itemsets.csv"
+RULES_ALL_FILE = _csv(ASSOCIATION_DIR / "association_rules_all.csv")
+RULES_FILTERED_FILE = _csv(ASSOCIATION_DIR / "association_rules_filtered.csv")
+RULES_DISTINCT_FILE = _csv(ASSOCIATION_DIR / "association_rules_distinct.csv")
+RULES_TOP_FILE = _csv(ASSOCIATION_DIR / "association_rules_top.csv")
+RULES_FUNNEL_FILE = _csv(ASSOCIATION_DIR / "association_rules_funnel.csv")
+SCORING_PATTERNS_FILE = _csv(ASSOCIATION_DIR / "scoring_patterns.csv")
+FREQUENT_ITEMSETS_FILE = _csv(ASSOCIATION_DIR / "frequent_itemsets.csv")
 
-HOURLY_ACTIVITY_FILE = ANALYTICS_DIR / "hourly_activity.csv"
+HOURLY_ACTIVITY_FILE = _csv(ANALYTICS_DIR / "hourly_activity.csv")
 
 EVALUATION_SUMMARY_FILE = EVALUATION_DIR / "evaluation_summary.json"
-EVALUATION_INSIDERS_FILE = EVALUATION_DIR / "insider_ranking.csv"
+EVALUATION_INSIDERS_FILE = _csv(EVALUATION_DIR / "insider_ranking.csv")
 
 CORS_ORIGINS = [
     origin.strip()
