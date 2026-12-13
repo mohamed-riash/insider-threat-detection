@@ -10,6 +10,8 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?logo=fastapi&logoColor=white)
 
+**[Live demo](https://insider-threat-detection-psi.vercel.app/)**
+
 </div>
 
 The system turns about 4.3 million logon, USB, file and email events into one behavioural profile per user per day.
@@ -19,6 +21,14 @@ deviation score, and combines the results into an explainable 0-100 risk score. 
 
 > A high score means "look at this person's evidence first". It is not a probability and not proof of
 > wrongdoing. See [Responsible use](#responsible-use).
+
+![Dashboard overview](docs/screenshots/overview.png)
+
+| User investigation | Model evaluation |
+| --- | --- |
+| ![User investigation](docs/screenshots/user-investigation.png) | ![Model evaluation](docs/screenshots/model-evaluation.png) |
+| **Risk monitoring** | |
+| ![Risk monitoring](docs/screenshots/risk-monitoring.png) | |
 
 ## Results
 
