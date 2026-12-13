@@ -1,0 +1,19 @@
+Copyright (c) 2026 The Insider Threat Detection project team
+(Mohamed, Esraa, Islam, Maraim, Entsar, Asmaa and Doha). All rights reserved.
+
+This repository is made public for viewing and evaluation only.
+
+No permission is granted to use, copy, modify, merge, publish, distribute,
+sublicense or sell any part of this software, its documentation, models or
+results, in whole or in part, without prior written permission from the
+copyright holders.
+
+Viewing the source on GitHub, and forking it on GitHub as allowed by the
+GitHub Terms of Service, do not grant any further rights.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
+
+The CERT Insider Threat Test Dataset used by this project is not covered by
+this notice; it remains subject to its own terms of use.

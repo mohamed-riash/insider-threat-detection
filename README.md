@@ -242,3 +242,9 @@ GitHub Actions runs all of these on every push and pull request.
 This project uses the [CERT Insider Threat Test Dataset](https://kilthub.cmu.edu/articles/dataset/Insider_Threat_Test_Dataset/12841247),
 release r4.2, from the Software Engineering Institute at Carnegie Mellon University. The dataset is not
 redistributed here; obtain it from the source and follow its terms of use.
+
+## License
+
+Copyright (c) 2026 the project team. All rights reserved. The code is public for viewing and
+evaluation only: it may not be used, copied, modified or redistributed without written permission.
+See [LICENSE](LICENSE).
