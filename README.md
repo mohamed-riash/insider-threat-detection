@@ -219,7 +219,7 @@ GitHub Actions runs all of these on every push and pull request.
 
 | Member | Responsibility | Main deliverables |
 | --- | --- | --- |
-| **Mohamed** | Data engineering, **React dashboard** and API | Data understanding and cleaning (notebooks 01-02, `data/cleaning.py`); the React + TypeScript dashboard (`frontend/`); the FastAPI backend (`backend/`) |
+| **Mohamed** | Data cleaning and dashboard | Notebooks 01-02, web dashboard and API |
 | **Esraa** | Exploratory data analysis | Notebook 03, [EDA report](reports/eda_report.md) |
 | **Islam** | Feature engineering | Notebook 04, user-day features, feature dictionary, validation report |
 | **Maraim** | Clustering | Notebook 05, K-Means model and evaluation, [clustering report](reports/clustering_report.md) |
